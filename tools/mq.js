@@ -50,6 +50,8 @@
   var KRE = new RegExp(LEFT + "k=([A-Za-z0-9_-]{20,80})"), TRE = new RegExp(LEFT + "t=([A-Za-z0-9_]{30,200})");
   function parseLink(s) {
     s = String(s == null ? "" : s).replace(/^\s+|\s+$/g, "");
+    var pr = /^mathsq-pair\|([A-Za-z0-9_-]{20,80})\|([A-Za-z0-9_]{30,200})\|\d{9,11}$/.exec(s);          // code de passage de relais collé à la main
+    if (pr) return { key: pr[1], tok: pr[2] };
     var k = KRE.exec(s), t = TRE.exec(s);
     return { key: k ? k[1] : null, tok: t ? t[1] : null };
   }
@@ -142,16 +144,33 @@
       (fallback ? "S.browser_fallback_url=" + encodeURIComponent(APK_URL) + ";" : "") + "end";
   }
   MQ._intentUrl = intentUrl;
+  /* Passage de relais vers l'appli : en appuyant sur le bouton, la page pose « mathsq-pair|clé|jeton|heure » dans le presse-papiers.
+     L'appli le lit UNE fois à sa première ouverture (valable 1 h), puis le vide : plus besoin de scanner une seconde fois. */
+  function pairText(L) { return "mathsq-pair|" + L.key + "|" + L.tok + "|" + Math.floor(Date.now() / 1000); }
+  function copyPair(L) {
+    var t = pairText(L), done = false;
+    try {
+      var ta = document.createElement("textarea"); ta.value = t; ta.setAttribute("readonly", ""); ta.setAttribute("aria-hidden", "true"); ta.tabIndex = -1;
+      ta.style.cssText = "position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;";
+      document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, t.length);
+      done = document.execCommand("copy"); document.body.removeChild(ta);
+    } catch (e) {}
+    try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () {}, function () {}); } catch (e) {}
+    return done;
+  }
+  MQ._pairText = pairText;
   function showAppChoice(L) {
     try { sessionStorage.setItem("mq-pend", "k=" + L.key + "&t=" + L.tok); } catch (e) {}
     document.getElementById("app").innerHTML = SHELL + ICON_UP + '<h1 style="font-size:28px;line-height:1.1;margin:4px 0 0">Ouvre l\'appli Maths</h1>' +
       '<p class="note" style="font-size:18px;color:var(--text2);margin:0">Tes cours s\'ouvrent dans l\'<b style="color:var(--text)">appli Maths Quotidien</b> : une vraie appli, avec son icône, en plein écran, et qui marche sans connexion.</p>' +
       '<div style="margin-top:4px">' + step(1, "Appuie sur <b style=\"color:var(--text)\">« Ouvrir l\'appli »</b>.") +
-      step(2, "<b style=\"color:var(--text)\">Première fois ?</b> L\'appli se télécharge. Ouvre le fichier, appuie sur <b style=\"color:var(--text)\">Installer</b>. Android peut demander d\'<b style=\"color:var(--text)\">autoriser</b> ce navigateur : accepte.") +
-      step(3, "<b style=\"color:var(--text)\">Reviens ici</b> et appuie encore sur <b style=\"color:var(--text)\">« Ouvrir l\'appli »</b> : les cours se chargent.") + "</div>" +
+      step(2, "<b style=\"color:var(--text)\">Première fois ?</b> L\'appli se télécharge. Ouvre le fichier, appuie sur <b style=\"color:var(--text)\">Installer</b>, puis sur <b style=\"color:var(--text)\">Ouvrir</b>. Android peut demander d\'<b style=\"color:var(--text)\">autoriser</b> ce navigateur : accepte.") +
+      step(3, "<b style=\"color:var(--text)\">Tes cours se chargent tout seuls</b> dans l\'appli. Pas besoin de rescanner.") + "</div>" +
       '<a class="btn" id="mqopen" href="' + esc(intentUrl(L, true)) + '" style="text-align:center;text-decoration:none">Ouvrir l\'appli</a>' +
+      '<p class="note" style="margin:0">Ton téléphone peut afficher « copié » : c\'est un code temporaire, que l\'appli lit <b style="color:var(--text)">une seule fois</b> puis efface.</p>' +
       '<a class="btn sec" id="mqdl" href="' + esc(APK_URL) + '" rel="noopener" style="text-align:center;text-decoration:none">Télécharger l\'appli seulement</a>' +
       '<button class="btn ghost" id="mqweb" type="button">Continuer dans le navigateur (sans installer)</button></div></div>';
+    ["mqopen", "mqdl"].forEach(function (id) { var a = document.getElementById(id); if (a) a.addEventListener("click", function () { copyPair(L); }); });   // pas de preventDefault : le lien s'ouvre ensuite
     document.getElementById("mqweb").addEventListener("click", function () {
       try { sessionStorage.setItem("mq-web", "1"); sessionStorage.removeItem("mq-pend"); } catch (e) {}
       location.hash = "k=" + L.key + "&t=" + L.tok;                     // le chargeur lit le lien et recharge la page

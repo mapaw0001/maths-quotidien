@@ -34,7 +34,7 @@
       settings: { newPerDay: 1, remindHour: 21, theme: "night", accent: "cyan", tour: 0 },
       tok: { earned: 0, buys: {}, shBought: 0, shUsed: 0 },
       profile: { name: "" },
-      notions: {}, seen: {}
+      notions: {}, seen: {}, contest: {}
     };
   }
 
@@ -92,6 +92,15 @@
     if (s.seen && typeof s.seen === "object") {
       Object.keys(s.seen).forEach(function (k) { if (isNum(s.seen[k]) && s.seen[k] > 0) d.seen[k] = s.seen[k]; });
     }
+    d.contest = {};
+    if (s.contest && typeof s.contest === "object") {
+      Object.keys(s.contest).forEach(function (k) {
+        var c = s.contest[k];
+        if (!/^(maths|elec):\d{1,2}$/.test(k) || !c || typeof c !== "object") return;
+        var ci = function (x, mx) { return isNum(x) && x > 0 ? Math.min(Math.floor(x), mx) : 0; };
+        d.contest[k] = { best: ci(c.best, CONTEST_CAP), runs: ci(c.runs, 100000), last: ci(c.last, CONTEST_CAP), day: ci(c.day, 1e6) };
+      });
+    }
     return d;
   }
 
@@ -131,7 +140,58 @@
     var keys = {};
     Object.keys(a.seen).concat(Object.keys(b.seen)).forEach(function (k) { keys[k] = 1; });
     Object.keys(keys).forEach(function (k) { out.seen[k] = Math.max(a.seen[k] || 0, b.seen[k] || 0); });
+    var ck = {};
+    Object.keys(a.contest).concat(Object.keys(b.contest)).forEach(function (k) { ck[k] = 1; });
+    Object.keys(ck).forEach(function (k) {
+      var x = a.contest[k], y = b.contest[k];
+      if (!x || !y) { out.contest[k] = x || y; return; }
+      var top = y.best > x.best ? y : x, last = y.day > x.day ? y : x;
+      out.contest[k] = { best: top.best, runs: Math.max(x.runs, y.runs), last: last.last, day: Math.max(x.day, y.day) };
+    });
     return out;
+  }
+
+  /* ---------- concours (niveaux bonus) ----------
+     Questions plus techniques (niveaux 2 et 3), prises à tour de rôle dans les notions du chapitre.
+     Points : bonne réponse 100 + bonus de vitesse jusqu'à 50 ; mauvaise réponse −20 ; sans-faute +50 ; jamais sous 0.
+     Les points de concours ne donnent JAMAIS de jetons (seul un podium hebdomadaire en donnera, plus tard). */
+  var CONTEST_N = 10, CONTEST_RIGHT = 100, CONTEST_WRONG = -20, CONTEST_SPEED = 50, CONTEST_PERFECT = 50, CONTEST_CAP = 5000, CONTEST_MAXMS = 600000;
+  function contestQuestions(notions, n, rng) {
+    rng = rng || Math.random; n = n || CONTEST_N;
+    var lv = function (e) { return e.lvl || 2; };
+    var lists = notions.map(function (nt) {
+      var arr = nt.exercises.filter(function (e) { return lv(e) >= 2; }).map(function (e) { return { id: nt.id, e: e, k: (4 - lv(e)) + rng() * 0.9 }; });
+      arr.sort(function (a, b) { return a.k - b.k; });
+      return arr;
+    }).filter(function (l) { return l.length; });
+    var shuf = function (a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rng() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; };
+    shuf(lists);
+    var out = [], i = 0;
+    while (out.length < n && lists.some(function (l) { return l.length; })) { var l = lists[i % lists.length]; if (l.length) out.push(l.shift()); i++; }
+    return shuf(out).map(function (x) { return { id: x.id, ex: x.e }; });
+  }
+  function contestTarget(ex) { return ex.type === "num" ? 60000 : 30000; }
+  function contestPoints(ex, ok, ms) {
+    if (!ok) return CONTEST_WRONG;
+    var r = Math.max(0, 1 - Math.min(ms, CONTEST_MAXMS) / contestTarget(ex));
+    return CONTEST_RIGHT + Math.round(CONTEST_SPEED * r);
+  }
+  function contestScore(results) {
+    var sum = 0, right = 0, ms = 0;
+    results.forEach(function (r) { sum += r.pts; if (r.ok) right++; ms += Math.min(r.ms, CONTEST_MAXMS); });
+    var n = results.length, perfect = n > 0 && right === n;
+    return { total: Math.min(CONTEST_CAP, Math.max(0, sum + (perfect ? CONTEST_PERFECT : 0))), right: right, wrong: n - right, n: n, ms: ms, avgMs: n ? Math.round(ms / n) : 0, perfect: perfect };
+  }
+  function contestSave(state, key, score, day) {
+    var c = state.contest[key] || (state.contest[key] = { best: 0, runs: 0, last: 0, day: 0 });
+    var rec = score.total > c.best;
+    c.runs++; c.last = score.total; c.day = day; if (rec) c.best = score.total;
+    return rec;
+  }
+  function contestTotal(state, subj) {
+    var t = 0;
+    Object.keys(state.contest).forEach(function (k) { if (k.indexOf(subj + ":") === 0) t += state.contest[k].best; });
+    return t;
   }
 
   function gapFor(stage) { return stage >= MAX_STAGE ? REPEAT_GAP : GAPS[stage]; }
@@ -385,6 +445,7 @@
     DAILY: DAILY, WEEK_BONUS: WEEK_BONUS, SHIELD_PRICE: SHIELD_PRICE, SHIELD_MAX: SHIELD_MAX, THEMES: THEMES, ACCENTS: ACCENTS,
     spent: spent, tokensNow: tokensNow, shieldsAvail: shieldsAvail, owns: owns, buy: buy, buyShield: buyShield,
     starsOf: starsOf, totalStars: totalStars,
+    CONTEST_N: CONTEST_N, contestQuestions: contestQuestions, contestPoints: contestPoints, contestScore: contestScore, contestSave: contestSave, contestTotal: contestTotal,
     pickExercises: pickExercises, checkNum: checkNum, parseNum: parseNum, isNumericInput: isNumericInput,
     expectsNumber: expectsNumber, normAns: normAns,
     encodeBackup: encodeBackup, decodeBackup: decodeBackup

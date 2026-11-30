@@ -1,14 +1,14 @@
 {
-  "version": "6.0",
-  "build": "78c5ac882a",
-  "date": "26/11/2026",
+  "version": "6.1",
+  "build": "aa156eadcb",
+  "date": "30/11/2026",
   "min": "6.0",
-  "content": "1ba18990b627",
+  "content": "ac1eed5ab7fa",
   "notes": [
-    "Nouveau : vraie appli Android (fichier APK) : icône, plein écran, l'appli est dans le téléphone.",
-    "Scanne le QR code : il ouvre l'appli (ou la télécharge la 1re fois), puis les cours se téléchargent.",
+    "Un seul scan : scanne le QR code, appuie sur « Ouvrir l'appli » (ou « Télécharger » la 1re fois) : les cours se chargent tout seuls.",
+    "Nouveau design plus calme : une couleur phare par onglet, le reste en nuances de gris.",
+    "Nouveau : parcours en chapitres, ronds « concours » en bonus et onglet Classement (ton record, sans serveur).",
     "Les cours ne sont pas dans l'appli ni sur le site public : ils se téléchargent avec ton QR code.",
-    "À chaque lancement, l'appli cherche une mise à jour. Si elle existe, il faut la faire pour continuer (nouvelle appli à installer, tes cours et ta progression restent).",
     "Une fois téléchargés, les cours restent sur le téléphone : l'appli marche sans connexion.",
     "Ta progression est gardée à chaque mise à jour."
   ]

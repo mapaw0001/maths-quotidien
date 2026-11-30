@@ -2,9 +2,13 @@ package io.github.mapaw0001.mathsquotidien;
 
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.ViewGroup;
 import android.webkit.JavascriptInterface;
@@ -21,6 +25,7 @@ import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -41,11 +46,21 @@ public class MainActivity extends Activity {
     static final Pattern KEY = Pattern.compile("[A-Za-z0-9_-]{20,80}");
     static final Pattern TOKEN = Pattern.compile("[A-Za-z0-9_]{30,200}");
 
+    /**
+     * « Passage de relais » : la page du QR code (dans le navigateur) pose « mathsq-pair|clé|jeton|heure » dans le presse-papiers quand on
+     * appuie sur « Ouvrir l'appli ». Après l'installation, l'appli le lit UNE fois à sa première ouverture (donc sans second scan),
+     * puis le vide. Valable 1 heure. Rien d'autre du presse-papiers n'est lu ni gardé.
+     */
+    static final Pattern PAIR = Pattern.compile("mathsq-pair\\|([A-Za-z0-9_-]{20,80})\\|([A-Za-z0-9_]{30,200})\\|([0-9]{9,11})");
+    static final long PAIR_TTL_S = 3600L;
+
     /** La page ne peut parler qu'à elle-même, à api.github.com (cours) et au site public (numéro de version) : limite les fuites si une page était piégée. */
     static final String CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; "
             + "connect-src 'self' https://api.github.com https://mapaw0001.github.io; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'";
 
     private WebView web;
+    /** Dernier couple clé + jeton donné à la page (évite de recharger deux fois le même lien : intent puis presse-papiers). */
+    private String lastPair = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -66,7 +81,9 @@ public class MainActivity extends Activity {
 
         web.addJavascriptInterface(new Bridge(), "AndroidMQ");
         web.setWebViewClient(new Client());
-        web.loadUrl(urlFor(getIntent()));
+        String first = urlFor(getIntent());
+        if (first.indexOf('#') >= 0) lastPair = first.substring(first.indexOf('#'));
+        web.loadUrl(first);
         setIntent(new Intent());
     }
 
@@ -88,7 +105,10 @@ public class MainActivity extends Activity {
         super.onNewIntent(intent);
         if (web != null) {
             String u = urlFor(intent);
-            if (u.indexOf('#') >= 0) web.loadUrl(u);      // seulement un vrai lien de QR code (clé + jeton valides)
+            if (u.indexOf('#') >= 0) {                     // seulement un vrai lien de QR code (clé + jeton valides)
+                lastPair = u.substring(u.indexOf('#'));
+                web.loadUrl(u);
+            }
         }
         setIntent(new Intent());
     }
@@ -100,6 +120,68 @@ public class MainActivity extends Activity {
             web.goBack();
         } else {
             super.onBackPressed();
+        }
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus && web != null) {
+            takePairing();
+            web.postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    takePairing();         // certains téléphones refusent la lecture dans la toute première fraction de seconde
+                }
+            }, 500);
+        }
+    }
+
+    /** Si la page du QR code a laissé un code valable dans le presse-papiers : on le prend, on le vide, et on charge les cours. */
+    private void takePairing() {
+        if (web == null) return;
+        String[] p = readPairing();
+        if (p == null) return;
+        clearClipboard();
+        String frag = "#k=" + p[0] + "&t=" + p[1];
+        if (frag.equals(lastPair)) return;             // déjà donné par le lien ouvert depuis le navigateur
+        lastPair = frag;
+        web.loadUrl(START + frag);
+    }
+
+    /** Rend {clé, jeton} si le presse-papiers contient un code de passage de relais valable (et de moins d'1 h), sinon null. */
+    private String[] readPairing() {
+        try {
+            ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm == null || !cm.hasPrimaryClip()) return null;
+            ClipData d = cm.getPrimaryClip();
+            if (d == null || d.getItemCount() < 1) return null;
+            CharSequence cs = d.getItemAt(0).coerceToText(this);
+            if (cs == null) return null;
+            String s = cs.toString().trim();
+            if (s.length() > 400) return null;
+            Matcher m = PAIR.matcher(s);
+            if (!m.matches()) return null;
+            long ts = Long.parseLong(m.group(3));
+            long now = System.currentTimeMillis() / 1000L;
+            if (ts > now + 300L || now - ts > PAIR_TTL_S) {
+                clearClipboard();                        // code périmé : on ne le laisse pas traîner
+                return null;
+            }
+            return new String[] { m.group(1), m.group(2) };
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    private void clearClipboard() {
+        try {
+            ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm == null) return;
+            if (Build.VERSION.SDK_INT >= 28) cm.clearPrimaryClip();
+            else cm.setPrimaryClip(ClipData.newPlainText("", ""));
+        } catch (RuntimeException e) {
+            // rien à faire
         }
     }
 

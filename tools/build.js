@@ -7,8 +7,8 @@ const fs = require("fs"), path = require("path"), crypto = require("crypto");
 const SRC = process.env.SRC;                                         // dossier avec index.html, engine.js, lib.js, bloc*.js, meta.js
 const OUT = process.env.OUT || path.resolve("maths-pages");
 if (!SRC) { console.error("SRC manquant (dossier des sources de l'appli)"); process.exit(1); }
-const VERSION = process.env.VERSION || "6.0";
-const DATE = process.env.BUILD_DATE || "26/11/2026";
+const VERSION = process.env.VERSION || "6.1";
+const DATE = process.env.BUILD_DATE || "30/11/2026";
 const COURSES_OUT = process.env.COURSES_OUT || path.join(path.dirname(path.resolve(OUT)), "maths-cours");
 const COURSES_REPO = process.env.COURSES_REPO || "mapaw0001/maths-quotidien-cours", COURSES_PATH = process.env.COURSES_PATH || "content.enc.json", COURSES_REF = process.env.COURSES_REF || "main";
 if (path.resolve(COURSES_OUT) === path.resolve(OUT) || path.resolve(COURSES_OUT).startsWith(path.resolve(OUT) + path.sep)) { console.error("COURSES_OUT ne doit pas être dans OUT (dépôt public)"); process.exit(1); }
@@ -108,10 +108,10 @@ wr("manifest.webmanifest", JSON.stringify({
   icons: [{ src: "icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" }, { src: "icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" }, { src: "icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }]
 }, null, 2));
 const NOTES = (process.env.NOTES ? JSON.parse(process.env.NOTES) : [
-  "Nouveau : vraie appli Android (fichier APK) : icône, plein écran, l'appli est dans le téléphone.",
-  "Scanne le QR code : il ouvre l'appli (ou la télécharge la 1re fois), puis les cours se téléchargent.",
+  "Un seul scan : scanne le QR code, appuie sur « Ouvrir l'appli » (ou « Télécharger » la 1re fois) : les cours se chargent tout seuls.",
+  "Nouveau design plus calme : une couleur phare par onglet, le reste en nuances de gris.",
+  "Nouveau : parcours en chapitres, ronds « concours » en bonus et onglet Classement (ton record, sans serveur).",
   "Les cours ne sont pas dans l'appli ni sur le site public : ils se téléchargent avec ton QR code.",
-  "À chaque lancement, l'appli cherche une mise à jour. Si elle existe, il faut la faire pour continuer (nouvelle appli à installer, tes cours et ta progression restent).",
   "Une fois téléchargés, les cours restent sur le téléphone : l'appli marche sans connexion.",
   "Ta progression est gardée à chaque mise à jour."
 ]);

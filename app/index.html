@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
 <meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0b0d0e">
 <title>Maths Quotidien</title>
 <meta name="theme-color" content="#070b12">
 <link rel="manifest" href="../manifest.webmanifest">
@@ -11,32 +12,70 @@
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <link rel="stylesheet" href="../fonts/fonts.css">
 <style>
-/* ===== Thèmes : Oscillo nuit (défaut) et Oscillo jour ===== */
+/* ===== Thèmes v8 : fond neutre, UNE couleur phare par onglet (Maths/Profil, Élec, Boutique, Classement), nuit et jour ===== */
 :root,html[data-theme="night"]{
-  --bg:#070b12;--grid:rgba(140,190,255,.05);--surf:#0e1624;--surf2:#142034;--nav:#0a111c;
-  --line:rgba(140,190,255,.16);--line2:rgba(140,190,255,.24);--line3:#3a4d6b;--ctl:#5b7090;
-  --text:#eaf2ff;--text2:#cfdcef;--dim:#98adc8;--faint:#8197b3;
-  --c-cyan:#2de2c8;--c-mag:#ff6fae;--c-amb:#ffc857;--on-amb:#1b1300;--on-cyan:#04141a;
+  --bg:#0B0D0E;--bg2:#17191a;--surf:#131619;--surf2:#1C2126;--nav:#131619;--head:#131619;
+  --line:#2B323A;--line2:#4b5158;--line3:#737577;--ctl:#737577;
+  --text:#F2F4F7;--text2:#ccd1d7;--dim:#8E99A4;--faint:#7e8892;
+  --acc:#00E5A0;--on-acc:#051A12;--acc-text:#00E5A0;--acc-soft:rgba(0,229,160,.13);--acc-glow:rgba(0,229,160,.20);
+  --grid:transparent;--c-cyan:var(--acc-text);--on-cyan:var(--on-acc);--c-amb:var(--text2);--on-amb:var(--bg);--c-mag:var(--text2);
   --good:#4ade80;--good-soft:rgba(74,222,128,.12);--on-good:#04140a;
   --bad:#ff6b6b;--bad-soft:rgba(255,107,107,.12);--on-bad:#1c0505;
   --k-use:#b79cff;--k-formula:#4db8ff;--k-steps:#4ade80;--k-demo:#ff9a4d;--k-trap:#ff6b6b;--k-keep:#ffc857;
   --k-use-bg:rgba(183,156,255,.10);--k-formula-bg:rgba(77,184,255,.10);--k-steps-bg:rgba(74,222,128,.10);
   --k-demo-bg:rgba(255,154,77,.10);--k-trap-bg:rgba(255,107,107,.10);--k-keep-bg:rgba(255,200,87,.10);
-  --veil:rgba(2,6,12,.62);
-  --acc:#2de2c8;--on-acc:#04141a;--acc-soft:rgba(45,226,200,.12);--acc-glow:rgba(45,226,200,.22);
+  --veil:rgba(2,6,12,.66);--head-shadow:0 8px 18px rgba(0,0,0,.45);--band-a:rgba(255,255,255,.025);--band-b:rgba(255,255,255,.05);
+  --a-elec:#E87A48;--a-shop:#B388FF;--a-rank:#F5B82E;--a-maths:#00E5A0;
 }
 html[data-theme="day"]{
-  --bg:#f4f8fc;--grid:rgba(40,90,150,.07);--surf:#ffffff;--surf2:#e8eff7;--nav:#ffffff;
-  --line:rgba(30,60,100,.16);--line2:rgba(30,60,100,.26);--line3:#9db0c8;--ctl:#6b7f99;
-  --text:#0c1a2c;--text2:#1d2f47;--dim:#475b75;--faint:#5a6e87;
-  --c-cyan:#077868;--c-mag:#b3135f;--c-amb:#8a5a00;--on-amb:#ffffff;--on-cyan:#ffffff;
+  --bg:#F5F7F8;--bg2:#FFFFFF;--surf:#FFFFFF;--surf2:#EBF0F2;--nav:#FFFFFF;--head:#FFFFFF;
+  --line:#D1DBE0;--line2:#b2bbc0;--line3:#84888a;--ctl:#84888a;
+  --text:#11161A;--text2:#2a333a;--dim:#53626E;--faint:#64727d;
+  --acc:#007f55;--on-acc:#FFFFFF;--acc-text:#007d54;--acc-soft:rgba(0,127,85,.10);--acc-glow:rgba(0,127,85,0);
+  --grid:transparent;--c-cyan:var(--acc-text);--on-cyan:var(--on-acc);--c-amb:var(--text2);--on-amb:var(--bg);--c-mag:var(--text2);
   --good:#15803d;--good-soft:rgba(21,128,61,.10);--on-good:#ffffff;
   --bad:#c62828;--bad-soft:rgba(198,40,40,.08);--on-bad:#ffffff;
   --k-use:#6d44c9;--k-formula:#0b62a8;--k-steps:#15803d;--k-demo:#b45309;--k-trap:#c62828;--k-keep:#8a5a00;
   --k-use-bg:rgba(109,68,201,.07);--k-formula-bg:rgba(11,98,168,.07);--k-steps-bg:rgba(21,128,61,.07);
   --k-demo-bg:rgba(180,83,9,.07);--k-trap-bg:rgba(198,40,40,.06);--k-keep-bg:rgba(138,90,0,.07);
-  --veil:rgba(12,26,44,.45);
-  --acc:#077868;--on-acc:#ffffff;--acc-soft:rgba(7,120,104,.10);--acc-glow:rgba(7,120,104,0);
+  --veil:rgba(12,26,44,.45);--head-shadow:0 4px 14px rgba(20,30,40,.10);--band-a:rgba(20,30,40,.025);--band-b:rgba(20,30,40,.05);
+  --a-elec:#af502d;--a-shop:#6D3FD1;--a-rank:#8e6201;--a-maths:#007d54;
+}
+html[data-theme="night"][data-tab="elec"]{
+  --bg:#141210;--bg2:#201e1c;--surf:#1E1B18;--surf2:#292521;--nav:#1E1B18;--head:#1E1B18;
+  --line:#3D3630;--line2:#5a544e;--line3:#797572;--ctl:#797572;
+  --text:#F5EFEA;--text2:#d7cfc8;--dim:#A69B90;--faint:#948b81;
+  --acc:#E87A48;--on-acc:#1A0B04;--acc-text:#E87A48;--acc-soft:rgba(232,122,72,.13);--acc-glow:rgba(232,122,72,.20);
+}
+html[data-theme="day"][data-tab="elec"]{
+  --bg:#FAF9F5;--bg2:#FFFFFF;--surf:#FFFFFF;--surf2:#F0EEE6;--nav:#FFFFFF;--head:#FFFFFF;
+  --line:#DFDCD2;--line2:#c0beb5;--line3:#868582;--ctl:#868582;
+  --text:#1F1E1C;--text2:#3a3935;--dim:#66645E;--faint:#74726d;
+  --acc:#b8532e;--on-acc:#FFFFFF;--acc-text:#af502d;--acc-soft:rgba(184,83,46,.10);--acc-glow:rgba(184,83,46,0);
+}
+html[data-theme="night"][data-tab="shop"]{
+  --bg:#0E0C12;--bg2:#1a181e;--surf:#17141E;--surf2:#221D2D;--nav:#17141E;--head:#17141E;
+  --line:#352E47;--line2:#544d63;--line3:#767479;--ctl:#767479;
+  --text:#F4F2F7;--text2:#d2ceda;--dim:#9B93AB;--faint:#8a8399;
+  --acc:#B388FF;--on-acc:#150826;--acc-text:#B388FF;--acc-soft:rgba(179,136,255,.13);--acc-glow:rgba(179,136,255,.20);
+}
+html[data-theme="day"][data-tab="shop"]{
+  --bg:#F8F7FA;--bg2:#FFFFFF;--surf:#FFFFFF;--surf2:#EFEBF5;--nav:#FFFFFF;--head:#FFFFFF;
+  --line:#DDD6EB;--line2:#bdb7ca;--line3:#86838b;--ctl:#86838b;
+  --text:#16121F;--text2:#312c3d;--dim:#5E566E;--faint:#70697f;
+  --acc:#6D3FD1;--on-acc:#FFFFFF;--acc-text:#6D3FD1;--acc-soft:rgba(109,63,209,.10);--acc-glow:rgba(109,63,209,0);
+}
+html[data-theme="night"][data-tab="rank"]{
+  --bg:#0F0F0E;--bg2:#1b1b1a;--surf:#181817;--surf2:#222220;--nav:#181817;--head:#181817;
+  --line:#363633;--line2:#555552;--line3:#777675;--ctl:#777675;
+  --text:#F6F5F2;--text2:#d6d4d0;--dim:#A19F98;--faint:#8f8e87;
+  --acc:#F5B82E;--on-acc:#1C1402;--acc-text:#F5B82E;--acc-soft:rgba(245,184,46,.13);--acc-glow:rgba(245,184,46,.20);
+}
+html[data-theme="day"][data-tab="rank"]{
+  --bg:#F7F7F5;--bg2:#FFFFFF;--surf:#FFFFFF;--surf2:#EEEDE9;--nav:#FFFFFF;--head:#FFFFFF;
+  --line:#DAD8D1;--line2:#bcbab3;--line3:#868583;--ctl:#868583;
+  --text:#1C1B18;--text2:#353430;--dim:#5F5D56;--faint:#716f69;
+  --acc:#956700;--on-acc:#FFFFFF;--acc-text:#8e6201;--acc-soft:rgba(149,103,0,.10);--acc-glow:rgba(149,103,0,0);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg)}
@@ -45,6 +84,10 @@ body{margin:0;color:var(--text);font-family:'Lexend',system-ui,-apple-system,'Se
 h1,h2,h3,.disp{font-family:'Space Grotesk','Lexend',system-ui,sans-serif;margin:0}
 .mono{font-family:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
 button{font-family:inherit;color:inherit;cursor:pointer}
+button,a,[data-act],input,select,textarea{touch-action:manipulation}
+h1,h2,h3{text-wrap:balance}
+.chip,.big,.stat,.mono,.nl{font-variant-numeric:tabular-nums}
+.sheet,.overlay{overscroll-behavior:contain}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 svg{flex:none}
 #app{max-width:520px;margin:0 auto;min-height:100vh;min-height:100dvh}
@@ -84,7 +127,7 @@ svg{flex:none}
 
 /* barre d'onglets */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--nav);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.tabbar .in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:76px}
+.tabbar .in{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:76px}
 .tab{position:relative;border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;color:var(--dim);font:500 12px/1 'Lexend',sans-serif;min-height:60px}
 .tab.on{color:var(--acc);font-weight:600}
 .tab.on::before{content:"";position:absolute;top:0;width:28px;height:3px;border-radius:0 0 3px 3px;background:var(--acc)}
@@ -119,6 +162,8 @@ svg{flex:none}
 /* parcours */
 .path{position:relative;width:320px;margin:36px auto 0}
 @media (max-width:359px){.main.tabs{padding-left:8px;padding-right:8px}.path{zoom:.92}}
+.main.tabs{overflow-x:clip}
+@media (max-width:359px){.chapband{left:-4px;right:-4px}.chapban{left:-2px;right:-2px}}
 .path svg.pl{position:absolute;left:0;top:0;pointer-events:none}
 .nd{position:absolute;width:52px;height:52px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid var(--line2);background:var(--surf2);color:var(--dim)}
 .nd svg{width:26px;height:26px}
@@ -128,7 +173,7 @@ svg{flex:none}
 .nd.ok{background:var(--c-cyan);border-color:var(--c-cyan);color:var(--on-cyan)}
 .nd.master{background:var(--c-amb);border-color:var(--c-amb);color:var(--on-amb)}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
-@media (prefers-reduced-motion:reduce){.nd{animation:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .pk{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--c-cyan)}
 .nl{position:absolute;display:flex;flex-direction:column;gap:3px;min-height:52px;justify-content:center}
 .nt{font:600 15px/1.25 'Lexend',sans-serif;color:var(--text)}
@@ -231,6 +276,56 @@ a.btn{text-decoration:none}
 .sheet h3{font-size:21px;margin:0 0 6px}.sheet p{margin:8px 0}
 .toast.low{top:auto;bottom:calc(104px + env(safe-area-inset-bottom))}
 .toast{pointer-events:none;position:fixed;left:50%;top:calc(62px + env(safe-area-inset-top));transform:translateX(-50%);width:max-content;background:var(--surf2);color:var(--text);border:1px solid var(--acc);border-radius:12px;padding:10px 16px;font-size:15px;z-index:30;max-width:calc(100% - 40px);text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+
+/* ===== v8 : design épuré — neutres partout, la couleur phare seulement sur l'action importante ===== */
+html{color-scheme:dark}html[data-theme="day"]{color-scheme:light}
+body{background-image:linear-gradient(180deg,var(--bg2) 0,var(--bg) 420px);background-size:100% 100%;background-repeat:no-repeat;background-attachment:fixed}
+.kick{color:var(--dim)}
+.top{background:var(--head);border-bottom:2px solid var(--line3);box-shadow:var(--head-shadow)}
+.top .chip{background:var(--surf2);border:1px solid var(--line2)}
+.chip.fire,.chip.star,.chip.tok{color:var(--text2)}
+.tabbar{background:var(--nav);border-top:1px solid var(--line2)}
+.tab[data-t="maths"]{--tt:var(--a-maths)}.tab[data-t="elec"]{--tt:var(--a-elec)}.tab[data-t="shop"]{--tt:var(--a-shop)}.tab[data-t="rank"]{--tt:var(--a-rank)}
+.tab.on{color:var(--tt,var(--acc-text))}.tab.on::before{background:var(--tt,var(--acc))}
+.tabbar .tab{font-size:11.5px}
+.btn.sec{color:var(--acc-text);border-color:var(--acc)}
+.card,.item,.sbox,.rows,.fsec,.recapbox,.chip{border-color:var(--line)}
+html[data-theme="day"] .card,html[data-theme="day"] .item,html[data-theme="day"] .sbox,html[data-theme="day"] .rows,html[data-theme="day"] .fsec,html[data-theme="day"] .recapbox{box-shadow:0 1px 2px rgba(20,30,40,.07)}
+.item .ic,.linkrow svg:first-child{color:var(--text2)}
+.price{color:var(--text)}
+.bal .balnum,.bal svg{color:var(--acc-text)}
+.demo-tag{background:var(--surf2);color:var(--dim);border-color:var(--line3)}
+.wk i.on{background:var(--text2)}
+.toast{border-color:var(--line3)}
+.pill.r,.pill.l{border-color:var(--line3);color:var(--text2)}.pill.n{border-color:var(--acc);color:var(--acc-text)}
+.legend .d,.legend .k{color:var(--dim)}
+.stars{color:var(--text2)}.stars .e{color:var(--faint)}
+/* parcours : seul l'élément à faire en premier porte la couleur phare */
+.nd{border:2px solid var(--line3);background:var(--surf2);color:var(--dim)}
+.nd.new{background:var(--acc);border:3px solid var(--acc);color:var(--on-acc);box-shadow:0 0 0 7px var(--acc-soft),0 0 26px var(--acc-glow);animation:pulse 2s infinite}
+.nd.due,.nd.relearn{background:var(--surf);border:3px solid var(--acc);color:var(--acc-text);box-shadow:0 0 0 5px var(--acc-soft);animation:none}
+.nd.ok{background:var(--surf2);border:2px solid var(--line3);color:var(--text2)}
+.nd.master{background:var(--surf2);border:3px solid var(--text2);color:var(--text)}
+.ns.new{color:var(--acc-text)}.ns.due,.ns.relearn{color:var(--text2)}
+.pk{color:var(--dim)}
+/* chapitres : des paliers de gris, sans couleur */
+.chapband{position:absolute;left:-18px;right:-18px;border-radius:22px;border:1px solid var(--line2);background:var(--band-a)}
+.chapban{position:absolute;left:-10px;right:-10px;height:50px;display:flex;align-items:center;gap:10px}
+.chapban .ln{flex:1;min-width:12px}
+.chapban .tx{display:flex;flex-direction:column;align-items:center;text-align:center;max-width:210px;line-height:1.2}
+.chapban .cn{font:700 12px/1.2 'Lexend',sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.chapban .ct{font:600 15px/1.25 'Lexend',sans-serif}
+.chapband.c2,.chapband.c4{background:var(--band-b)}
+.chapban .ln{border-top:2px dotted var(--line3)}
+.chapban .cn{color:var(--dim)}
+.chapban .ct{color:var(--text)}
+/* concours : rond bonus hors du fil */
+.nd.bonus{width:56px;height:56px;margin:-2px 0 0 -2px;border-radius:18px;animation:none}
+.nd.bonus.open{background:var(--surf);border:3px solid var(--acc);color:var(--acc-text);box-shadow:0 0 0 5px var(--acc-soft)}
+.nd.bonus.locked{background:var(--surf);border:2px dashed var(--line3);color:var(--dim);box-shadow:none}
+.nd.bonus.done{background:var(--surf2);border:3px solid var(--text2);color:var(--text);box-shadow:none}
+.nl.bl{align-items:flex-end;text-align:right}
+.ns.bonus{color:var(--dim)}.ns.bonus.open{color:var(--acc-text)}.ns.bonus.done{color:var(--text2)}
 </style>
 </head>
 <body>
@@ -261,7 +356,7 @@ MQ.run(function () {
   /* Boutique */
   var FICHES = COURSE.fiches || [];
   var ACC = {
-    cyan: { name: "Cyan", price: 0, night: "#2de2c8", day: "#077868" },
+    cyan: { name: "Menthe", price: 0, night: "#00e5a0", day: "#007f55" },
     magenta: { name: "Magenta", price: 40, night: "#ff6fae", day: "#b3135f" },
     amber: { name: "Ambre", price: 40, night: "#ffc857", day: "#8a5a00" }
   };
@@ -327,13 +422,28 @@ MQ.run(function () {
     var n = parseInt(hex.slice(1), 16);
     return "rgba(" + ((n >> 16) & 255) + "," + ((n >> 8) & 255) + "," + (n & 255) + "," + a + ")";
   }
+  /* Onglet qui donne sa teinte à l'écran : en séance, la matière de la notion ; sinon l'onglet ouvert (Profil = Maths) */
+  function tabKey() {
+    var S = V.session, n = null, sj = null;
+    if (S) {
+      if (S.contest && S.contest.chap) sj = S.contest.chap.subj;
+      else if (S.step && S.step.id) { n = byId(S.step.id); sj = n ? subjOf(n) : null; }
+      return sj === "elec" ? "elec" : "maths";
+    }
+    return V.tab === "elec" || V.tab === "shop" || V.tab === "rank" ? V.tab : "maths";
+  }
   function applyTheme() {
-    var th = effTheme(), a = ACC[state.settings.accent] || ACC.cyan, c = th === "day" ? a.day : a.night, st = document.documentElement.style;
-    document.documentElement.setAttribute("data-theme", th);
-    st.setProperty("--acc", c);
-    st.setProperty("--on-acc", th === "day" ? "#ffffff" : "#04141a");
-    st.setProperty("--acc-soft", hexA(c, th === "day" ? 0.1 : 0.12));
-    st.setProperty("--acc-glow", hexA(c, th === "day" ? 0 : 0.22));
+    var th = effTheme(), tk = tabKey(), a = ACC[state.settings.accent] || ACC.cyan, c = th === "day" ? a.day : a.night, de = document.documentElement, st = de.style;
+    de.setAttribute("data-theme", th); de.setAttribute("data-tab", tk);
+    st.setProperty("--a-maths", c);                                   /* l'icône Maths de la barre du bas suit la couleur choisie */
+    ["--acc", "--on-acc", "--acc-text", "--acc-soft", "--acc-glow"].forEach(function (p) { st.removeProperty(p); });
+    if (tk === "maths") {                                             /* Maths et Profil : la couleur d'accent choisie dans la boutique ; les autres onglets gardent la leur */
+      st.setProperty("--acc", c); st.setProperty("--acc-text", c);
+      st.setProperty("--on-acc", th === "day" ? "#ffffff" : "#04141a");
+      st.setProperty("--acc-soft", hexA(c, th === "day" ? 0.1 : 0.13));
+      st.setProperty("--acc-glow", hexA(c, th === "day" ? 0 : 0.2));
+    }
+    try { var m = document.querySelector('meta[name="theme-color"]'), bg = getComputedStyle(de).getPropertyValue("--bg").trim(); if (m && bg) m.setAttribute("content", bg); } catch (e) {}
   }
   if (mq) { var onMq = function () { if (state.settings.theme === "auto") { applyTheme(); } }; try { mq.addEventListener("change", onMq); } catch (e) { try { mq.addListener(onMq); } catch (e2) {} } }
 
@@ -524,6 +634,11 @@ MQ.run(function () {
     else { if (cur.sel === null) return; ok = cur.opts[cur.sel].correct; cur.chosen = cur.opts[cur.sel].t; }
     cur.checked = true; cur.ok = ok;
     cur.msg = ["Bravo !", "Exact !", "Bien joué !", "Parfait !"][(S.stats.right + S.stats.wrong) % 4];
+    if (st.kind === "contest") {
+      var CC = S.contest, cms = Date.now() - cur.t0, cpts = E.contestPoints(ex, ok, cms);
+      CC.results.push({ ok: ok, ms: cms, pts: cpts, id: ex.id }); cur.pts = cpts; cur.msg = ok ? "Bravo ! +" + cpts + " points" : "";
+      render(); return;
+    }
     E.markSeen(state, st.id, ex.id);
     var practice = st.kind === "review" && st.practice;
     if (ok) { S.stats.right++; if (!practice) { state.xp += 10; S.stats.xp += 10; } } else { S.stats.wrong++; }
@@ -547,6 +662,7 @@ MQ.run(function () {
   }
   function doContinue() {
     var S = V.session, st = S && S.step; if (!st) return;
+    if (st.kind === "contest") { nextContestQ(); return; }
     if (st.kind === "review") { nextStep(); return; }
     var sr = st.series; sr.idx++;
     if (sr.idx >= sr.items.length) st.phase = sr.mistakes > 0 ? "roundfail" : "understand";
@@ -578,7 +694,8 @@ MQ.run(function () {
   }
   function renderExercise() {
     var S = V.session, st = S.step, cur = st.cur, ex = cur.ex, n = byId(st.id), frac, head, count = "";
-    if (st.kind === "review") { frac = S.qi / Math.max(1, S.queue.length); head = st.practice ? "Entraînement" : "Révision"; count = (S.qi + 1) + " / " + S.queue.length; }
+    if (st.kind === "contest") { var CQ = S.contest; frac = (CQ.idx + (cur.checked ? 1 : 0)) / CQ.items.length; head = "Concours · question " + (CQ.idx + 1) + "/" + CQ.items.length; count = (CQ.idx + 1) + " / " + CQ.items.length; }
+    else if (st.kind === "review") { frac = S.qi / Math.max(1, S.queue.length); head = st.practice ? "Entraînement" : "Révision"; count = (S.qi + 1) + " / " + S.queue.length; }
     else { frac = (st.series.idx + (cur.checked ? 1 : 0)) / st.series.items.length; head = "Série " + (st.round || 1) + " · question " + (st.series.idx + 1) + "/" + st.series.items.length; count = (st.series.idx + 1) + " / " + st.series.items.length; }
     var body = '<div class="kick">' + R(esc(n.title)) + '</div><div class="note">' + head + '</div><div class="q">' + R(ex.q) + "</div>";
     if (st.kind === "review" && !cur.checked) {
@@ -606,7 +723,7 @@ MQ.run(function () {
     } else {
       var good = ex.type === "qcm" ? cur.opts.filter(function (o) { return o.correct; })[0].t : String([].concat(ex.a)[0]).replace(".", ",");
       var why = ex.type === "qcm" && cur.opts[cur.sel].why ? '<div class="fb-w">' + R(esc(cur.opts[cur.sel].why)) + "</div>" : "";
-      var tail = st.kind === "review" && !st.practice ? "<div class='fb-w'><b>Cette notion repart à zéro.</b> On la revoit juste après.</div>" : "";
+      var tail = st.kind === "contest" ? "<div class='fb-w'><b>" + cur.pts + " points</b> · le concours continue.</div>" : (st.kind === "review" && !st.practice ? "<div class='fb-w'><b>Cette notion repart à zéro.</b> On la revoit juste après.</div>" : "");
       bottom = '<div class="fbwrap"><div class="fb bad"><div class="fb-t">Pas tout à fait</div><div>Bonne réponse : <b>' + R(esc(good)) + "</b></div>" + why + '<div class="fb-e">' + R(ex.explain) + "</div>" + tail + '</div></div><button class="btn red" data-act="continue">Continuer' + ic("arrow", 20) + "</button>";
     }
     return '<div class="screen">' + sessionTop(frac, count) + '<div class="main">' + body + "</div>" + (bottom ? '<div class="bottom">' + bottom + "</div>" : "") + "</div>";
@@ -648,6 +765,7 @@ MQ.run(function () {
   function renderSession() {
     var S = V.session, st = S.step;
     if (!st) return renderResult();
+    if (st.kind === "contest-result") return renderContestResult();
     if (st.kind === "view" || st.phase === "lesson") return renderLesson();
     if (st.phase === "roundfail") return renderRoundFail();
     if (st.phase === "understand") return renderUnderstand();
@@ -670,9 +788,9 @@ MQ.run(function () {
     render();
   }
   function tabbar() {
-    var items = [["shop", "bag", "Boutique", "Boutique"], ["path", "book", "Maths", "Cours de maths"], ["elec", "bolt", "Électricité", "Cours d\'électricité"], ["profile", "user", "Profil", "Profil"]];
+    var items = [["shop", "bag", "Boutique", "Boutique"], ["path", "book", "Maths", "Cours de maths"], ["elec", "bolt", "Élec", "Cours d\'électricité"], ["rank", "trophy", "Classement", "Classement"], ["profile", "user", "Profil", "Profil"]];
     return '<nav class="tabbar" aria-label="Navigation principale"><div class="in">' + items.map(function (x) {
-      return '<button class="tab' + (V.tab === x[0] ? " on" : "") + '" data-act="tab" data-tab="' + x[0] + '" aria-label="' + x[3] + '"' + (V.tab === x[0] ? ' aria-current="page"' : "") + ">" + ic(x[1], 24) + x[2] + "</button>";
+      return '<button class="tab' + (V.tab === x[0] ? " on" : "") + '" data-t="' + (x[0] === "shop" ? "shop" : x[0] === "elec" ? "elec" : x[0] === "rank" ? "rank" : "maths") + '" data-act="tab" data-tab="' + x[0] + '" aria-label="' + x[3] + '"' + (V.tab === x[0] ? ' aria-current="page"' : "") + ">" + ic(x[1], 24) + x[2] + "</button>";
     }).join("") + "</div></nav>";
   }
 
@@ -701,22 +819,55 @@ MQ.run(function () {
     if (hasNew) chips += '<span class="pill n">' + ic("play", 14) + "1 nouvelle notion</span>";
     return '<div class="card today"><h3>À faire aujourd\'hui</h3><div class="chips">' + chips + '</div><div class="note" style="margin-bottom:12px">Environ ' + mins + " minutes" + (plan.overflow ? " · +" + plural(plan.overflow, "autre révision", "autres révisions") + " plus tard" : "") + '</div><button class="btn" data-act="start-today">Commencer' + ic("arrow", 20) + "</button></div>";
   }
+  var BAN = 88, BX = 262;   // BAN : hauteur de la bannière « Chapitre N » ; BX : colonne du rond « concours » (à droite, hors du fil)
+  function chaptersOf(list) {
+    var chs = [], i;
+    for (i = 0; i < list.length; i++) {
+      if (i === 0 || list[i].pk) chs.push({ title: list[i].pk ? String(list[i].pk).replace(/^[IVXL]+\s*[·.:\-]\s*/, "") : "", ids: [] });
+      chs[chs.length - 1].ids.push(list[i].id);
+    }
+    return chs;
+  }
+  function chapDone(ids) { var d = 0, i; for (i = 0; i < ids.length; i++) if (state.notions[ids[i]]) d++; return d; }
+  function contestKind(key, ids) {
+    var dn = chapDone(ids), rec = state.contest[key];
+    return dn < ids.length ? "locked" : (rec && rec.best ? "done" : "open");
+  }
+  function contestText(kind, key, ids) {
+    var rec = state.contest[key];
+    return kind === "locked" ? "Apprends tout le chapitre (" + chapDone(ids) + "/" + ids.length + ")" : (kind === "done" ? "Record : " + rec.best + " pts" : "À tenter · questions plus dures");
+  }
   function pathHtml(plan, t, list) {
-    var N = list.length, H = N * ROW, segs = "", nodes = "", labels = "", i, hereIdx = -1, hereKind = "", hp = ["relearn", "due", "new"], hi, hj;
-    for (hi = 0; hi < hp.length && hereIdx < 0; hi++) for (hj = 0; hj < N; hj++) if (nodeKind(list[hj], plan, t) === hp[hi]) { hereIdx = hj; hereKind = hp[hi]; break; }
+    var N = list.length, segs = "", nodes = "", labels = "", bands = "", i, c, hereIdx = -1, hereKind = "", hp = ["relearn", "due", "new"], hi, hj;
+    var subj = N ? subjOf(list[0]) : "maths", chs = chaptersOf(list);
+    var ch = [], first = [], last = [], cy = [], nch = -1;
     for (i = 0; i < N; i++) {
-      var n = list[i], k = nodeKind(n, plan, t), st = state.notions[n.id], cx = XS[i % 2], cy = i * ROW + 38;
-      if (i < N - 1) {
-        var x1 = XS[(i + 1) % 2], y1 = (i + 1) * ROW + 38, ym = (cy + y1) / 2, done = !!st;
-        segs += '<path d="M' + cx + " " + cy + "C" + cx + " " + ym + " " + x1 + " " + ym + " " + x1 + " " + y1 + '" stroke="' + (done ? "var(--c-cyan)" : "var(--line3)") + '" stroke-width="3" stroke-linecap="round"' + (done ? "" : ' stroke-dasharray="2 8"') + ' fill="none"/>';
+      if (i === 0 || list[i].pk) { nch++; first[nch] = i; }
+      last[nch] = i; ch[i] = nch; cy[i] = i * ROW + 38 + BAN * (nch + 1) + ROW * nch;
+    }
+    var H = N ? cy[N - 1] + ROW + 84 : 0;
+    for (hi = 0; hi < hp.length && hereIdx < 0; hi++) for (hj = 0; hj < N; hj++) if (nodeKind(list[hj], plan, t) === hp[hi]) { hereIdx = hj; hereKind = hp[hi]; break; }
+    for (c = 0; c <= nch; c++) {
+      var yb = cy[last[c]] + ROW, top = cy[first[c]] - 26 - BAN + 8, bot = yb + 56, v = (c % 5) + 1, ttl = chs[c].title, key = subj + ":" + (c + 1);
+      var bk = contestKind(key, chs[c].ids), btxt = contestText(bk, key, chs[c].ids);
+      bands += '<div class="chapband c' + v + '" style="top:' + top + "px;height:" + (bot - top) + 'px" aria-hidden="true"></div>' +
+        '<div class="chapban c' + v + '" style="top:' + (top + 10) + 'px" role="heading" aria-level="3"><span class="ln"></span><span class="tx"><span class="cn">Chapitre ' + (c + 1) + '</span>' + (ttl ? '<span class="ct">' + esc(ttl) + "</span>" : "") + '</span><span class="ln"></span></div>';
+      nodes += '<button class="nd bonus ' + bk + '" style="left:' + (BX - 26) + "px;top:" + (yb - 26) + 'px" data-act="contest" data-key="' + key + '" aria-label="Concours du chapitre ' + (c + 1) + ", " + esc(btxt) + '">' + ic(bk === "locked" ? "lock" : "trophy", 26) + "</button>";
+      labels += '<div class="nl bl' + (bk === "locked" ? " dimmed" : "") + '" style="left:8px;width:' + (BX - 26 - 18) + "px;top:" + (yb - 26) + 'px" data-act="contest" data-key="' + key + '"><div class="nt">Concours · chapitre ' + (c + 1) + '</div><div class="ns bonus ' + bk + '">' + esc(btxt) + "</div></div>";
+    }
+    for (i = 0; i < N; i++) {
+      var n = list[i], k = nodeKind(n, plan, t), st = state.notions[n.id], cx = XS[i % 2], y = cy[i];
+      if (i < N - 1 && ch[i + 1] === ch[i]) {
+        var x1 = XS[(i + 1) % 2], y1 = cy[i + 1], ym = (y + y1) / 2, done = !!st;
+        segs += '<path d="M' + cx + " " + y + "C" + cx + " " + ym + " " + x1 + " " + ym + " " + x1 + " " + y1 + '" stroke="' + (done ? "var(--dim)" : "var(--line3)") + '" stroke-width="3" stroke-linecap="round"' + (done ? "" : ' stroke-dasharray="2 8"') + ' fill="none"/>';
       }
       var stars = st ? starsRow(E.starsOf(st)) : "";
       var lx = cx + 40, lw = PW - lx - 2;
-      nodes += '<button class="nd ' + k + '" style="left:' + (cx - 26) + "px;top:" + (cy - 26) + 'px" data-act="node" data-id="' + n.id + '" aria-label="' + esc(n.title) + ", " + NODETXT[k] + (st ? ", " + plural(E.starsOf(st), "étoile", "étoiles") : "") + '">' + ic(NODEICON[k], 26) + "</button>";
-      labels += '<div class="nl' + (k === "locked" || k === "wait" ? " dimmed" : "") + '" style="left:' + lx + "px;top:" + (cy - 26) + "px;width:" + lw + 'px" data-act="node" data-id="' + n.id + '">' + (n.pk ? '<div class="pk">' + esc(n.pk) + "</div>" : "") + '<div class="nt">' + R(esc(n.title)) + (n.demo ? '<span class="demo-tag">démo</span>' : "") + '</div><div class="ns ' + k + '">' + NODETXT[k] + "</div>" + stars + "</div>";
+      nodes += '<button class="nd ' + k + '" style="left:' + (cx - 26) + "px;top:" + (y - 26) + 'px" data-act="node" data-id="' + n.id + '" aria-label="' + esc(n.title) + ", " + NODETXT[k] + (st ? ", " + plural(E.starsOf(st), "étoile", "étoiles") : "") + '">' + ic(NODEICON[k], 26) + "</button>";
+      labels += '<div class="nl' + (k === "locked" || k === "wait" ? " dimmed" : "") + '" style="left:' + lx + "px;top:" + (y - 26) + "px;width:" + lw + 'px" data-act="node" data-id="' + n.id + '"><div class="nt">' + R(esc(n.title)) + (n.demo ? '<span class="demo-tag">démo</span>' : "") + '</div><div class="ns ' + k + '">' + NODETXT[k] + "</div>" + stars + "</div>";
     }
-    if (hereIdx >= 0) nodes += '<div class="here" style="left:' + XS[hereIdx % 2] + "px;top:" + (hereIdx * ROW + 38 - 26 - 28) + 'px">' + ({ "new": "Commence ici", due: "Révise ici", relearn: "Réapprends ici" })[hereKind] + "</div>";
-    return '<div class="path" style="height:' + H + 'px"><svg class="pl" width="' + PW + '" height="' + H + '" viewBox="0 0 ' + PW + " " + H + '" aria-hidden="true">' + segs + "</svg>" + nodes + labels + "</div>";
+    if (hereIdx >= 0) nodes += '<div class="here" style="left:' + XS[hereIdx % 2] + "px;top:" + (cy[hereIdx] - 26 - 28) + 'px">' + ({ "new": "Commence ici", due: "Révise ici", relearn: "Réapprends ici" })[hereKind] + "</div>";
+    return '<div class="path" style="height:' + H + 'px">' + bands + '<svg class="pl" width="' + PW + '" height="' + H + '" viewBox="0 0 ' + PW + " " + H + '" aria-hidden="true">' + segs + "</svg>" + nodes + labels + "</div>";
   }
   function renderSubject(s, plan, t) {
     var M = COURSE[s] || {}, list = listOf(s), isE = s === "elec", chap = isE ? V.chapE : V.chap, act = isE ? "chap-e" : "chap", name = isE ? "Électricité" : "Maths", learned = 0;
@@ -791,6 +942,8 @@ MQ.run(function () {
     });
     return R(h);
   }
+  /* Une fiche n'est achetable que si toutes ses notions ont déjà été apprises au moins une fois (on n'achète pas le résumé d'un cours pas encore vu). */
+  function ficheReady(f) { var ids = f.ids || [], d = 0, i; for (i = 0; i < ids.length; i++) if (state.notions[ids[i]]) d++; return { ok: ids.length > 0 && d === ids.length, done: d, total: ids.length }; }
   function ficheById(id) { for (var i = 0; i < FICHES.length; i++) if (FICHES[i].id === id) return FICHES[i]; return null; }
 
   /* ---------- boutique ---------- */
@@ -807,12 +960,13 @@ MQ.run(function () {
     if (V.shop === "fiches") {
       h += '<p class="note" style="margin:8px 2px 4px">Une fiche = le résumé tout fait de quelques notions : formules, méthode, exemples et pièges.</p>';
       FICHES.forEach(function (f) {
-        var key = "fiche:" + f.id, own = E.owns(state, key), act;
+        var key = "fiche:" + f.id, own = E.owns(state, key), act, rd = f.soon ? null : ficheReady(f);
         if (f.soon) act = '<button class="btn sm ghost" disabled>Bientôt</button>';
         else if (own) act = '<button class="btn sm sec" data-act="open-fiche" data-id="' + f.id + '">Ouvrir</button>';
+        else if (!rd.ok) act = '<button class="btn sm ghost" disabled aria-label="Verrouillée : ' + rd.done + " notions apprises sur " + rd.total + '">' + ic("lock", 16) + " " + rd.done + "/" + rd.total + "</button>";
         else act = '<button class="btn sm" data-act="buy" data-kind="fiche" data-id="' + f.id + '"' + (tokens() < f.price ? ' aria-disabled="true"' : "") + ">" + (tokens() < f.price ? "Il manque " + (f.price - tokens()) : "Acheter") + "</button>";
         h += '<div class="item"><div class="ic">' + ic("doc", 24) + '</div><div class="tx"><div class="t">Fiche&nbsp;· ' + esc(f.title) + '</div><div class="s">' + esc(f.sub) + "</div>" +
-          (own ? '<div class="own">Acquise</div>' : (f.soon ? "" : '<div class="price">' + ic("token", 16) + f.price + "</div>")) + "</div>" + act + "</div>";
+          (own ? '<div class="own">Acquise</div>' : (f.soon ? "" : (rd.ok ? '<div class="price">' + ic("token", 16) + f.price + "</div>" : '<div class="note" style="margin:4px 0 0">🔒 Apprends d\'abord ses notions (' + rd.done + "/" + rd.total + ") · " + f.price + " jetons</div>"))) + "</div>" + act + "</div>";
       });
       h += '<div class="item"><div class="ic" style="color:var(--c-amb)">' + ic("shield", 24) + '</div><div class="tx"><div class="t">Bouclier de série</div><div class="s">Sauve ta série si tu oublies un jour. Tu en as ' + sh + " sur " + E.SHIELD_MAX + '.</div><div class="price">' + ic("token", 16) + E.SHIELD_PRICE + '</div></div><button class="btn sm" data-act="buy" data-kind="shield"' + (sh >= E.SHIELD_MAX || tokens() < E.SHIELD_PRICE ? ' aria-disabled="true"' : "") + ">" + (sh >= E.SHIELD_MAX ? "Complet" : (tokens() < E.SHIELD_PRICE ? "Il manque " + (E.SHIELD_PRICE - tokens()) : "Acheter")) + "</button></div>";
     } else {
@@ -829,7 +983,7 @@ MQ.run(function () {
   function askBuy(kind, id) {
     var title, price, key = null;
     if (kind === "shield") { title = "un bouclier de série"; price = E.SHIELD_PRICE; if (E.shieldsAvail(state) >= E.SHIELD_MAX) { showToast("Tu as déjà " + E.SHIELD_MAX + " boucliers."); return; } }
-    else if (kind === "fiche") { var f = ficheById(id); title = "la fiche « " + f.title + " »"; price = f.price; key = "fiche:" + id; }
+    else if (kind === "fiche") { var f = ficheById(id); if (!f || !ficheReady(f).ok) { showToast("Apprends d'abord toutes les notions de cette fiche."); return; } title = "la fiche « " + f.title + " »"; price = f.price; key = "fiche:" + id; }
     else { var a = ACC[id]; title = "la couleur " + a.name.toLowerCase(); price = a.price; key = "acc:" + id; }
     if (tokens() < price) { showToast("Il te manque " + plural(price - tokens(), "jeton", "jetons") + "."); return; }
     V.pending = { kind: kind, id: id, key: key, price: price };
@@ -839,9 +993,80 @@ MQ.run(function () {
   function doBuy() {
     var p = V.pending; V.dialog = null; V.pending = null;
     if (!p) { render(); return; }
+    if (p.kind === "fiche") { var pf = ficheById(p.id); if (!pf || !ficheReady(pf).ok) { showToast("Apprends d'abord toutes les notions de cette fiche."); render(); return; } }
     var r = p.kind === "shield" ? E.buyShield(state) : E.buy(state, p.key, p.price);
     if (r === "ok") { if (p.kind === "acc") state.settings.accent = p.id; persist(); showToast(p.kind === "acc" ? "Nouvelle couleur activée." : (p.kind === "shield" ? "Bouclier acheté." : "Fiche achetée.")); }
     else showToast(r === "cher" ? "Pas assez de jetons." : "Déjà acheté.");
+  }
+
+  /* ---------- concours (niveaux bonus, un par chapitre) ---------- */
+  function chapterOf(key) {
+    var m = /^(maths|elec):(\d+)$/.exec(String(key)); if (!m) return null;
+    var chs = chaptersOf(listOf(m[1])), c = chs[+m[2] - 1];
+    return c ? { subj: m[1], idx: +m[2], title: c.title, ids: c.ids, key: key } : null;
+  }
+  function fmtMs(ms) { var sec = Math.round(ms / 1000); return sec < 60 ? sec + " s" : Math.floor(sec / 60) + " min " + pad(sec % 60) + " s"; }
+  function openContest(key) {
+    var c = chapterOf(key); if (!c) return;
+    var dn = chapDone(c.ids);
+    if (dn < c.ids.length) { showToast("Apprends d'abord tout le chapitre : " + dn + "/" + c.ids.length + " notions."); return; }
+    var rec = state.contest[key];
+    V.pending = { kind: "contest", key: key };
+    V.dialog = { title: "Concours · chapitre " + c.idx,
+      text: "<b>" + E.CONTEST_N + " questions</b> un peu plus techniques, toutes tirées de ce chapitre. Pas de stress : réfléchis tranquillement.<br><br><b>Points :</b> bonne réponse = 100 + un bonus de vitesse (jusqu'à 50) · mauvaise réponse = −20 · sans-faute = +50. Le chrono tourne en silence.<br><br>Ça ne donne <b>pas de jetons</b> : les points servent au classement." + (rec && rec.best ? "<br><br>Ton record : <b>" + rec.best + " pts</b>." : ""),
+      buttons: [{ label: "Lancer le concours", act: "contest-go" }, { label: "Plus tard", act: "dlg-cancel", cls: "ghost" }] };
+    render();
+  }
+  function startContest(key) {
+    var c = chapterOf(key); if (!c) return;
+    var items = E.contestQuestions(c.ids.map(byId).filter(Boolean), E.CONTEST_N);
+    V.dialog = null; V.pending = null; V.sheet = null;
+    if (!items.length) { showToast("Pas assez de questions pour ce concours."); render(); return; }
+    V.session = { queue: [], qi: 0, step: null, stats: { right: 0, wrong: 0, xp: 0, tok: 0, reviews: 0, learned: [], failed: [] }, contest: { key: key, chap: c, items: items, idx: 0, results: [], rec: false, score: null } };
+    enterContestQ();
+  }
+  function enterContestQ() {
+    var S = V.session, C = S.contest, it = C.items[C.idx];
+    S.step = { kind: "contest", id: it.id, cur: makeCur(it.ex) };
+    S.step.cur.t0 = Date.now();
+    render(); window.scrollTo(0, 0);
+  }
+  function nextContestQ() {
+    var S = V.session, C = S.contest; C.idx++;
+    if (C.idx >= C.items.length) { finishContest(); return; }
+    enterContestQ();
+  }
+  function finishContest() {
+    var S = V.session, C = S.contest, sc = E.contestScore(C.results);
+    C.score = sc; C.rec = E.contestSave(state, C.key, sc, today());
+    S.step = { kind: "contest-result" };
+    touch(); persist(); render(); window.scrollTo(0, 0);
+  }
+  function renderContestResult() {
+    var S = V.session, C = S.contest, sc = C.score, rec = state.contest[C.key];
+    return '<div class="screen"><div class="main center"><div class="big">' + ic("trophy", 40) + "</div><h2>Concours terminé !</h2>" +
+      '<div class="card" style="text-align:left"><div class="stat"><span>Score</span><b style="color:var(--acc-text)">' + sc.total + ' pts</b></div><div class="stat"><span>Bonnes réponses</span><b>' + sc.right + " / " + sc.n + '</b></div><div class="stat"><span>Temps total</span><b>' + fmtMs(sc.ms) + '</b></div><div class="stat"><span>Temps par réponse</span><b>' + fmtMs(sc.avgMs) + '</b></div><div class="stat"><span>Ton record</span><b>' + rec.best + " pts</b></div></div>" +
+      (C.rec ? '<p style="color:var(--text)"><b>🏆 Nouveau record !</b></p>' : "") + (sc.perfect ? '<p style="color:var(--text2)">✅ Sans-faute : +50 points.</p>' : "") +
+      '<p class="note" style="margin:10px 0">Les points de concours ne donnent pas de jetons. Seul ton meilleur score compte : tu peux rejouer sans risque.</p></div>' +
+      '<div class="bottom"><button class="btn" data-act="contest-retry" data-key="' + esc(C.key) + '">Rejouer</button><button class="btn ghost" data-act="home" style="margin-top:8px">Retour</button></div></div>';
+  }
+
+  /* ---------- classement (onglet) : records personnels ; le classement commun viendra avec le serveur ---------- */
+  function renderRank() {
+    var h = '<h1 style="font-size:28px;margin:6px 0 10px">Classement</h1>';
+    ["maths", "elec"].forEach(function (s) {
+      var list = listOf(s); if (!list.length) return;
+      var chs = chaptersOf(list), name = s === "elec" ? "Électricité" : "Maths";
+      h += '<div class="card"><div class="kick" style="margin:0 0 6px">' + name + '</div><div class="bal"><div><div class="balnum" style="color:var(--acc-text)">' + E.contestTotal(state, s) + '</div><div class="note" style="margin:2px 0 0">points de concours (somme de tes records)</div></div></div></div>';
+      chs.forEach(function (c, i) {
+        var key = s + ":" + (i + 1), k = contestKind(key, c.ids), rec = state.contest[key], act;
+        if (k === "locked") act = '<button class="btn sm ghost" disabled aria-label="Verrouillé">' + ic("lock", 16) + " " + chapDone(c.ids) + "/" + c.ids.length + "</button>";
+        else act = '<button class="btn sm' + (k === "done" ? " sec" : "") + '" data-act="contest" data-key="' + key + '">' + (k === "done" ? "Rejouer" : "Tenter") + "</button>";
+        h += '<div class="item"><div class="ic">' + ic("trophy", 24) + '</div><div class="tx"><div class="t">Chapitre ' + (i + 1) + (c.title ? " · " + esc(c.title) : "") + '</div><div class="s">' + esc(contestText(k, key, c.ids)) + (rec && rec.runs ? " · " + plural(rec.runs, "essai", "essais") : "") + "</div></div>" + act + "</div>";
+      });
+    });
+    h += '<div class="card" style="margin-top:18px"><h3>Classement de tous les étudiants du BUT</h3><p class="note" style="margin:6px 0">Bientôt. Un classement par matière (maths, élec), avec un <b style="color:var(--text)">pseudo</b>, jamais ton vrai nom.</p><p class="note" style="margin:6px 0">Le podium de la semaine gagne des jetons : <b style="color:var(--text)">+20</b>, <b style="color:var(--text)">+10</b> et <b style="color:var(--text)">+5</b>.</p></div>';
+    return h;
   }
 
   /* ---------- profil ---------- */
@@ -896,8 +1121,8 @@ MQ.run(function () {
       if (f && E.owns(state, "fiche:" + f.id)) return subScreen(esc(f.title), ficheHtml(f));
       V.sub = null;
     }
-    if (V.tab === "shop") body = renderShop(); else if (V.tab === "profile") body = renderProfile(t); else body = renderSubject(curSubj(), plan, t);
-    return '<div class="screen">' + topbar() + '<div class="main tabs">' + body + "</div>" + tabbar() + "</div>";
+    if (V.tab === "shop") body = renderShop(); else if (V.tab === "rank") body = renderRank(); else if (V.tab === "profile") body = renderProfile(t); else body = renderSubject(curSubj(), plan, t);
+    return '<div class="screen" data-t="' + (V.tab === "shop" ? "shop" : V.tab === "elec" ? "elec" : V.tab === "rank" ? "rank" : "maths") + '">' + topbar() + '<div class="main tabs">' + body + "</div>" + tabbar() + "</div>";
   }
   function renderSheet() {
     var id = V.sheet, n = byId(id); if (!n) return "";
@@ -941,7 +1166,7 @@ MQ.run(function () {
     if (V.sheet && !V.session) html += renderSheet();
     html += renderDialog();
     if (V.tour !== null) html += renderTour();
-    if (V.toast) html += '<div class="toast' + (V.session ? " low" : "") + '" role="status">' + esc(V.toast) + "</div>";
+    if (V.toast) html += '<div class="toast' + (V.session ? " low" : "") + '" role="status" aria-live="polite">' + esc(V.toast) + "</div>";
     app.innerHTML = nb(html);
     var ni = document.getElementById("numin");
     if (ni && !ni.disabled) setTimeout(function () { try { ni.focus(); } catch (e) {} }, 60);
@@ -954,7 +1179,7 @@ MQ.run(function () {
     var el = ev.target.closest("[data-act]"); if (!el) return;
     if (el.classList.contains("overlay") && ev.target !== el) return; // clic dans la feuille : on ignore le fond
     var a = el.getAttribute("data-act"), id = el.getAttribute("data-id"), S = V.session;
-    if (/^(tab|chap|open-plan|open-fiche|sub-back|node|learn|relearn|review|practice|view|home|start-today)$/.test(a) && V.toast) { V.toast = null; if (V.toastT) clearTimeout(V.toastT); }
+    if (/^(tab|chap|open-plan|open-fiche|sub-back|node|learn|relearn|review|practice|view|home|start-today|contest|contest-go|contest-retry)$/.test(a) && V.toast) { V.toast = null; if (V.toastT) clearTimeout(V.toastT); }
     if ((a === "lesson-next" || a === "continue" || a === "understood" || a === "series-again" || a === "relesson" || a === "lesson-back" || a === "check" || a === "home" || a === "quit" || a === "buy-do") && tooFast()) return;
     switch (a) {
       case "neg": {
@@ -964,6 +1189,9 @@ MQ.run(function () {
         var cb = document.getElementById("checkbtn"); if (cb) cb.disabled = !cu.input.trim();
         break;
       }
+      case "contest": openContest(el.getAttribute("data-key")); break;
+      case "contest-go": { var ck = V.pending && V.pending.kind === "contest" ? V.pending.key : null; V.dialog = null; V.pending = null; if (ck) startContest(ck); else render(); break; }
+      case "contest-retry": startContest(el.getAttribute("data-key")); break;
       case "tab": V.tab = el.getAttribute("data-tab"); V.sub = null; render(); window.scrollTo(0, 0); break;
       case "chap": V.chap = +el.getAttribute("data-n"); render(); break;
       case "chap-e": V.chapE = +el.getAttribute("data-n"); render(); break;
@@ -981,7 +1209,8 @@ MQ.run(function () {
       case "view": beginSession([{ kind: "view", id: id }]); break;
       case "home": closeSession(); break;
       case "quit":
-        if (S && S.step && S.step.kind === "view") { closeSession(); break; }
+        if (S && S.step && (S.step.kind === "view" || S.step.kind === "contest-result")) { closeSession(); break; }
+        if (S && S.step && S.step.kind === "contest") { V.dialog = { title: "Quitter le concours ?", text: "Si tu quittes maintenant, ce concours ne compte pas.", buttons: [{ label: "Continuer le concours", act: "dlg-cancel" }, { label: "Quitter", act: "dlg-quit", cls: "ghost" }] }; render(); break; }
         V.dialog = { title: "Quitter la séance ?", text: "Ce que tu as déjà validé est gardé. Une notion pas terminée devra être refaite.", buttons: [{ label: "Continuer la séance", act: "dlg-cancel" }, { label: "Quitter", act: "dlg-quit", cls: "ghost red" }] };
         render(); break;
       case "dlg-cancel": V.dialog = null; V.pending = null; render(); break;
