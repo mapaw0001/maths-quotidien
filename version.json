@@ -1,12 +1,12 @@
 {
-  "version": "6.1",
-  "build": "aa156eadcb",
-  "date": "30/11/2026",
+  "version": "6.2",
+  "build": "b35ee67b77",
+  "date": "01/12/2026",
   "min": "6.0",
   "content": "ac1eed5ab7fa",
   "notes": [
     "Un seul scan : scanne le QR code, appuie sur « Ouvrir l'appli » (ou « Télécharger » la 1re fois) : les cours se chargent tout seuls.",
-    "Nouveau design plus calme : une couleur phare par onglet, le reste en nuances de gris.",
+    "Nouveau design : noir pur en mode sombre, entête bien séparée, icônes de l'entête en couleur, couleur phare seulement sur les boutons importants.",
     "Nouveau : parcours en chapitres, ronds « concours » en bonus et onglet Classement (ton record, sans serveur).",
     "Les cours ne sont pas dans l'appli ni sur le site public : ils se téléchargent avec ton QR code.",
     "Une fois téléchargés, les cours restent sur le téléphone : l'appli marche sans connexion.",

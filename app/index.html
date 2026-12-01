@@ -12,11 +12,11 @@
 <link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
 <link rel="stylesheet" href="../fonts/fonts.css">
 <style>
-/* ===== Thèmes v8 : fond neutre, UNE couleur phare par onglet (Maths/Profil, Élec, Boutique, Classement), nuit et jour ===== */
+/* ===== Thèmes v9 : fonds plus profonds, entête et barre du bas en « plaque » à part ; fond neutre, UNE couleur phare par onglet (Maths/Profil, Élec, Boutique, Classement), nuit et jour ===== */
 :root,html[data-theme="night"]{
-  --bg:#0B0D0E;--bg2:#17191a;--surf:#131619;--surf2:#1C2126;--nav:#131619;--head:#131619;
-  --line:#2B323A;--line2:#4b5158;--line3:#737577;--ctl:#737577;
-  --text:#F2F4F7;--text2:#ccd1d7;--dim:#8E99A4;--faint:#7e8892;
+  --bg:#000000;--bg2:#0b0b0b;--surf:#121212;--surf2:#1C1C1C;--nav:#232323;--head:#232323;--chip:#000000;
+  --line:#383838;--line2:#626262;--line3:#717171;--ctl:#717171;--head-bd:#5e5e5e;
+  --text:#F5F5F5;--text2:#dadada;--dim:#9B9B9B;--faint:#8c8c8c;
   --acc:#00E5A0;--on-acc:#051A12;--acc-text:#00E5A0;--acc-soft:rgba(0,229,160,.13);--acc-glow:rgba(0,229,160,.20);
   --grid:transparent;--c-cyan:var(--acc-text);--on-cyan:var(--on-acc);--c-amb:var(--text2);--on-amb:var(--bg);--c-mag:var(--text2);
   --good:#4ade80;--good-soft:rgba(74,222,128,.12);--on-good:#04140a;
@@ -24,58 +24,62 @@
   --k-use:#b79cff;--k-formula:#4db8ff;--k-steps:#4ade80;--k-demo:#ff9a4d;--k-trap:#ff6b6b;--k-keep:#ffc857;
   --k-use-bg:rgba(183,156,255,.10);--k-formula-bg:rgba(77,184,255,.10);--k-steps-bg:rgba(74,222,128,.10);
   --k-demo-bg:rgba(255,154,77,.10);--k-trap-bg:rgba(255,107,107,.10);--k-keep-bg:rgba(255,200,87,.10);
-  --veil:rgba(2,6,12,.66);--head-shadow:0 8px 18px rgba(0,0,0,.45);--band-a:rgba(255,255,255,.025);--band-b:rgba(255,255,255,.05);
+  --veil:rgba(2,6,12,.66);--head-shadow:0 10px 22px rgba(0,0,0,.6);--band-a:rgba(255,255,255,.025);--band-b:rgba(255,255,255,.05);
   --a-elec:#E87A48;--a-shop:#B388FF;--a-rank:#F5B82E;--a-maths:#00E5A0;
+  --s-fire:#FFC857;--s-star:#2DE2C8;--s-tok:#FF6FAE;--s-gold:#F5B82E;
+  --s-fire-bd:rgba(255,200,87,.50);--s-star-bd:rgba(45,226,200,.50);--s-tok-bd:rgba(255,111,174,.50);
 }
 html[data-theme="day"]{
-  --bg:#F5F7F8;--bg2:#FFFFFF;--surf:#FFFFFF;--surf2:#EBF0F2;--nav:#FFFFFF;--head:#FFFFFF;
-  --line:#D1DBE0;--line2:#b2bbc0;--line3:#84888a;--ctl:#84888a;
-  --text:#11161A;--text2:#2a333a;--dim:#53626E;--faint:#64727d;
-  --acc:#007f55;--on-acc:#FFFFFF;--acc-text:#007d54;--acc-soft:rgba(0,127,85,.10);--acc-glow:rgba(0,127,85,0);
+  --bg:#DCE5E2;--bg2:#eaefee;--surf:#FFFFFF;--surf2:#EEF3F2;--nav:#C3D2CD;--head:#C3D2CD;--chip:#FFFFFF;
+  --line:#B5C5C0;--line2:#909e9b;--line3:#6c7273;--ctl:#6c7273;--head-bd:#84908e;
+  --text:#0F1518;--text2:#21292f;--dim:#4A5964;--faint:#596771;
+  --acc:#00875A;--on-acc:#FFFFFF;--acc-text:#046546;--acc-soft:rgba(0,135,90,.10);--acc-glow:rgba(0,135,90,0);
   --grid:transparent;--c-cyan:var(--acc-text);--on-cyan:var(--on-acc);--c-amb:var(--text2);--on-amb:var(--bg);--c-mag:var(--text2);
   --good:#15803d;--good-soft:rgba(21,128,61,.10);--on-good:#ffffff;
   --bad:#c62828;--bad-soft:rgba(198,40,40,.08);--on-bad:#ffffff;
   --k-use:#6d44c9;--k-formula:#0b62a8;--k-steps:#15803d;--k-demo:#b45309;--k-trap:#c62828;--k-keep:#8a5a00;
   --k-use-bg:rgba(109,68,201,.07);--k-formula-bg:rgba(11,98,168,.07);--k-steps-bg:rgba(21,128,61,.07);
   --k-demo-bg:rgba(180,83,9,.07);--k-trap-bg:rgba(198,40,40,.06);--k-keep-bg:rgba(138,90,0,.07);
-  --veil:rgba(12,26,44,.45);--head-shadow:0 4px 14px rgba(20,30,40,.10);--band-a:rgba(20,30,40,.025);--band-b:rgba(20,30,40,.05);
-  --a-elec:#af502d;--a-shop:#6D3FD1;--a-rank:#8e6201;--a-maths:#007d54;
+  --veil:rgba(12,26,44,.45);--head-shadow:0 6px 16px rgba(30,40,50,.24);--band-a:rgba(20,30,40,.025);--band-b:rgba(20,30,40,.05);
+  --a-elec:#894329;--a-shop:#633abc;--a-rank:#725208;--a-maths:#046546;
+  --s-fire:#B45309;--s-star:#0E7490;--s-tok:#BE185D;--s-gold:#946200;
+  --s-fire-bd:rgba(180,83,9,.55);--s-star-bd:rgba(14,116,144,.55);--s-tok-bd:rgba(190,24,93,.55);
 }
 html[data-theme="night"][data-tab="elec"]{
-  --bg:#141210;--bg2:#201e1c;--surf:#1E1B18;--surf2:#292521;--nav:#1E1B18;--head:#1E1B18;
-  --line:#3D3630;--line2:#5a544e;--line3:#797572;--ctl:#797572;
-  --text:#F5EFEA;--text2:#d7cfc8;--dim:#A69B90;--faint:#948b81;
+  --bg:#000000;--bg2:#0b0b0b;--surf:#121212;--surf2:#1C1C1C;--nav:#232323;--head:#232323;--chip:#000000;
+  --line:#383838;--line2:#626262;--line3:#717171;--ctl:#717171;--head-bd:#5e5e5e;
+  --text:#F5F5F5;--text2:#dadada;--dim:#9B9B9B;--faint:#8c8c8c;
   --acc:#E87A48;--on-acc:#1A0B04;--acc-text:#E87A48;--acc-soft:rgba(232,122,72,.13);--acc-glow:rgba(232,122,72,.20);
 }
 html[data-theme="day"][data-tab="elec"]{
-  --bg:#FAF9F5;--bg2:#FFFFFF;--surf:#FFFFFF;--surf2:#F0EEE6;--nav:#FFFFFF;--head:#FFFFFF;
-  --line:#DFDCD2;--line2:#c0beb5;--line3:#868582;--ctl:#868582;
-  --text:#1F1E1C;--text2:#3a3935;--dim:#66645E;--faint:#74726d;
-  --acc:#b8532e;--on-acc:#FFFFFF;--acc-text:#af502d;--acc-soft:rgba(184,83,46,.10);--acc-glow:rgba(184,83,46,0);
+  --bg:#EBE3D4;--bg2:#f3eee5;--surf:#FFFDF8;--surf2:#F5EFE3;--nav:#D8CBB2;--head:#D8CBB2;--chip:#FFFFFF;
+  --line:#CDC1A9;--line2:#a79d8a;--line3:#726e67;--ctl:#726e67;--head-bd:#978e7e;
+  --text:#1F1E1C;--text2:#302e2b;--dim:#56554f;--faint:#65635c;
+  --acc:#c05630;--on-acc:#FFFFFF;--acc-text:#894329;--acc-soft:rgba(192,86,48,.10);--acc-glow:rgba(192,86,48,0);
 }
 html[data-theme="night"][data-tab="shop"]{
-  --bg:#0E0C12;--bg2:#1a181e;--surf:#17141E;--surf2:#221D2D;--nav:#17141E;--head:#17141E;
-  --line:#352E47;--line2:#544d63;--line3:#767479;--ctl:#767479;
-  --text:#F4F2F7;--text2:#d2ceda;--dim:#9B93AB;--faint:#8a8399;
+  --bg:#000000;--bg2:#0b0b0b;--surf:#121212;--surf2:#1C1C1C;--nav:#232323;--head:#232323;--chip:#000000;
+  --line:#383838;--line2:#626262;--line3:#717171;--ctl:#717171;--head-bd:#5e5e5e;
+  --text:#F5F5F5;--text2:#dadada;--dim:#9B9B9B;--faint:#8c8c8c;
   --acc:#B388FF;--on-acc:#150826;--acc-text:#B388FF;--acc-soft:rgba(179,136,255,.13);--acc-glow:rgba(179,136,255,.20);
 }
 html[data-theme="day"][data-tab="shop"]{
-  --bg:#F8F7FA;--bg2:#FFFFFF;--surf:#FFFFFF;--surf2:#EFEBF5;--nav:#FFFFFF;--head:#FFFFFF;
-  --line:#DDD6EB;--line2:#bdb7ca;--line3:#86838b;--ctl:#86838b;
-  --text:#16121F;--text2:#312c3d;--dim:#5E566E;--faint:#70697f;
-  --acc:#6D3FD1;--on-acc:#FFFFFF;--acc-text:#6D3FD1;--acc-soft:rgba(109,63,209,.10);--acc-glow:rgba(109,63,209,0);
+  --bg:#E6E1F0;--bg2:#f0edf6;--surf:#FFFFFF;--surf2:#F1EDF8;--nav:#D0C7E4;--head:#D0C7E4;--chip:#FFFFFF;
+  --line:#C4BBD8;--line2:#9e96af;--line3:#716d7b;--ctl:#716d7b;--head-bd:#8f889f;
+  --text:#16121F;--text2:#2a2536;--dim:#58506A;--faint:#665e77;
+  --acc:#6D3FD1;--on-acc:#FFFFFF;--acc-text:#633abc;--acc-soft:rgba(109,63,209,.10);--acc-glow:rgba(109,63,209,0);
 }
 html[data-theme="night"][data-tab="rank"]{
-  --bg:#0F0F0E;--bg2:#1b1b1a;--surf:#181817;--surf2:#222220;--nav:#181817;--head:#181817;
-  --line:#363633;--line2:#555552;--line3:#777675;--ctl:#777675;
-  --text:#F6F5F2;--text2:#d6d4d0;--dim:#A19F98;--faint:#8f8e87;
+  --bg:#000000;--bg2:#0b0b0b;--surf:#121212;--surf2:#1C1C1C;--nav:#232323;--head:#232323;--chip:#000000;
+  --line:#383838;--line2:#626262;--line3:#717171;--ctl:#717171;--head-bd:#5e5e5e;
+  --text:#F5F5F5;--text2:#dadada;--dim:#9B9B9B;--faint:#8c8c8c;
   --acc:#F5B82E;--on-acc:#1C1402;--acc-text:#F5B82E;--acc-soft:rgba(245,184,46,.13);--acc-glow:rgba(245,184,46,.20);
 }
 html[data-theme="day"][data-tab="rank"]{
-  --bg:#F7F7F5;--bg2:#FFFFFF;--surf:#FFFFFF;--surf2:#EEEDE9;--nav:#FFFFFF;--head:#FFFFFF;
-  --line:#DAD8D1;--line2:#bcbab3;--line3:#868583;--ctl:#868583;
-  --text:#1C1B18;--text2:#353430;--dim:#5F5D56;--faint:#716f69;
-  --acc:#956700;--on-acc:#FFFFFF;--acc-text:#8e6201;--acc-soft:rgba(149,103,0,.10);--acc-glow:rgba(149,103,0,0);
+  --bg:#E7E5DE;--bg2:#f1efeb;--surf:#FFFFFF;--surf2:#F3F1EB;--nav:#D3CFC2;--head:#D3CFC2;--chip:#FFFFFF;
+  --line:#C8C4B6;--line2:#a29f93;--line3:#716f6b;--ctl:#716f6b;--head-bd:#939086;
+  --text:#1C1B18;--text2:#2e2c28;--dim:#57554F;--faint:#65635d;
+  --acc:#9b6c00;--on-acc:#FFFFFF;--acc-text:#725208;--acc-soft:rgba(155,108,0,.10);--acc-glow:rgba(155,108,0,0);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg)}
@@ -326,6 +330,30 @@ html[data-theme="day"] .card,html[data-theme="day"] .item,html[data-theme="day"]
 .nd.bonus.done{background:var(--surf2);border:3px solid var(--text2);color:var(--text);box-shadow:none}
 .nl.bl{align-items:flex-end;text-align:right}
 .ns.bonus{color:var(--dim)}.ns.bonus.open{color:var(--acc-text)}.ns.bonus.done{color:var(--text2)}
+/* ===== v9 : l'entête et la barre du bas = « plaques » à part ; icônes de l'entête en couleur ; la couleur phare seulement sur les vrais boutons et l'élément en cours ===== */
+.top{background:var(--head);border-bottom:3px solid var(--head-bd);box-shadow:var(--head-shadow)}
+.top .chip{background:var(--chip);border:1px solid var(--line2)}
+.top .chip.fire{color:var(--s-fire);border-color:var(--s-fire-bd)}
+.top .chip.star{color:var(--s-star);border-color:var(--s-star-bd)}
+.top .chip.tok{color:var(--s-tok);border-color:var(--s-tok-bd)}
+.top .chip b{color:var(--text)}
+.tabbar{background:var(--nav);border-top:3px solid var(--head-bd);box-shadow:0 -8px 18px rgba(0,0,0,.35)}
+html[data-theme="day"] .tabbar{box-shadow:0 -5px 14px rgba(30,40,50,.2)}
+.seg{background:var(--surf2);border:1px solid var(--line2)}
+.seg button.on{background:var(--head);color:var(--text);box-shadow:inset 0 0 0 1px var(--line3),0 1px 3px rgba(0,0,0,.3)}
+html[data-theme="day"] .seg button.on{background:var(--surf)}
+.btn.sec{color:var(--text);border-color:var(--ctl)}
+.pill.n{border-color:var(--line3);color:var(--text2)}
+.pbar i,.bar i{background:var(--text2)}
+.tour .big-ic{background:var(--surf2);border-color:var(--line3);color:var(--text2)}
+.tour .dots i.on{background:var(--text)}
+.big{background:var(--surf2);border-color:var(--line3);color:var(--text2)}
+.fnum{background:var(--surf2);color:var(--text);border:1px solid var(--line3)}
+.ns.new,.ns.bonus.open{color:var(--text);font-weight:700}
+.legend .o{color:var(--text2)}
+.bal svg,.bal .balnum{color:var(--s-tok)}
+.price svg{color:var(--s-tok)}
+.stars{color:var(--s-star)}.stars .e{color:var(--faint)}
 </style>
 </head>
 <body>
@@ -443,7 +471,7 @@ MQ.run(function () {
       st.setProperty("--acc-soft", hexA(c, th === "day" ? 0.1 : 0.13));
       st.setProperty("--acc-glow", hexA(c, th === "day" ? 0 : 0.2));
     }
-    try { var m = document.querySelector('meta[name="theme-color"]'), bg = getComputedStyle(de).getPropertyValue("--bg").trim(); if (m && bg) m.setAttribute("content", bg); } catch (e) {}
+    try { var m = document.querySelector('meta[name="theme-color"]'), bg = getComputedStyle(de).getPropertyValue("--head").trim(); if (m && bg) m.setAttribute("content", bg); } catch (e) {}
   }
   if (mq) { var onMq = function () { if (state.settings.theme === "auto") { applyTheme(); } }; try { mq.addEventListener("change", onMq); } catch (e) { try { mq.addListener(onMq); } catch (e2) {} } }
 
@@ -735,13 +763,13 @@ MQ.run(function () {
     });
     var stuck = (st.round || 1) >= 2;
     var b1 = '<button class="btn" data-act="series-again">Recommencer la série</button>', b2 = '<button class="btn sec" data-act="relesson">Revoir le cours à partir de mes erreurs</button>';
-    return '<div class="screen">' + sessionTop(0.8) + '<div class="main"><div class="center"><div class="big" style="color:var(--c-amb);border-color:var(--c-amb);background:var(--k-keep-bg)">' + ic("refresh", 40) + '</div><h2>' + plural(m, "erreur", "erreurs") + " dans cette série</h2></div>" +
+    return '<div class="screen">' + sessionTop(0.8) + '<div class="main"><div class="center"><div class="big">' + ic("refresh", 40) + '</div><h2>' + plural(m, "erreur", "erreurs") + " dans cette série</h2></div>" +
       '<p style="color:var(--text2)">Pour valider la notion, il faut une série <b>sans aucune faute</b>.</p>' + (stuck ? '<p style="color:var(--text2)">Tu bloques un peu : le plus efficace est de <b>revoir le cours</b> en partant de tes erreurs.</p>' : '<p style="color:var(--text2)">Voilà tes erreurs. Relis-les, puis on recommence.</p>') +
       '<div class="errs">' + list + "</div></div>" +
       '<div class="bottom">' + (stuck ? b2.replace("btn sec", "btn") + b1.replace('class="btn"', 'class="btn sec"') : b1 + b2) + "</div></div>";
   }
   function renderUnderstand() {
-    return '<div class="screen">' + sessionTop(1) + '<div class="main center"><div class="big">' + ic("check", 40) + '</div><h2>Série sans faute !</h2><p class="q">As-tu <b>compris</b> la notion ?</p><p class="note">Sois honnête : si tu hésites, on revoit le cours.</p></div>' +
+    return '<div class="screen">' + sessionTop(1) + '<div class="main center"><div class="big" style="color:var(--good);border-color:var(--good);background:var(--good-soft)">' + ic("check", 40) + '</div><h2>Série sans faute !</h2><p class="q">As-tu <b>compris</b> la notion ?</p><p class="note">Sois honnête : si tu hésites, on revoit le cours.</p></div>' +
       '<div class="bottom"><button class="btn" data-act="understood">Oui, j\'ai compris</button><button class="btn ghost red" data-act="relesson">Pas vraiment, je revois le cours</button></div></div>';
   }
   function nextDueText() {
@@ -755,7 +783,7 @@ MQ.run(function () {
   function renderResult() {
     var S = V.session, s = S.stats, t = today();
     var learned = s.learned.map(function (id) { var n = byId(id); return n ? n.emoji + " " + R(esc(n.title)) : ""; }).join("<br>");
-    return '<div class="screen"><div class="main center"><div class="big">' + ic("trophy", 40) + '</div><h2>Séance terminée !</h2>' +
+    return '<div class="screen"><div class="main center"><div class="big" style="color:var(--s-gold);border-color:var(--s-gold)">' + ic("trophy", 40) + '</div><h2>Séance terminée !</h2>' +
       '<div class="card" style="text-align:left"><div class="stat"><span>Bonnes réponses</span><b>' + s.right + '</b></div><div class="stat"><span>Erreurs</span><b>' + s.wrong + '</b></div><div class="stat"><span>Jetons gagnés</span><b style="color:var(--c-mag)">+' + s.tok + '</b></div><div class="stat"><span>Série</span><b>' + plural(streakNow(), "jour", "jours") + "</b></div></div>" +
       (learned ? '<p style="color:var(--text2)"><b>Notion apprise :</b><br>' + learned + "</p>" : "") +
       (s.failed.length ? '<p style="color:var(--text2)">Les notions ratées repartent à zéro. Elles reviendront vite.</p>' : "") +
@@ -968,7 +996,7 @@ MQ.run(function () {
         h += '<div class="item"><div class="ic">' + ic("doc", 24) + '</div><div class="tx"><div class="t">Fiche&nbsp;· ' + esc(f.title) + '</div><div class="s">' + esc(f.sub) + "</div>" +
           (own ? '<div class="own">Acquise</div>' : (f.soon ? "" : (rd.ok ? '<div class="price">' + ic("token", 16) + f.price + "</div>" : '<div class="note" style="margin:4px 0 0">🔒 Apprends d\'abord ses notions (' + rd.done + "/" + rd.total + ") · " + f.price + " jetons</div>"))) + "</div>" + act + "</div>";
       });
-      h += '<div class="item"><div class="ic" style="color:var(--c-amb)">' + ic("shield", 24) + '</div><div class="tx"><div class="t">Bouclier de série</div><div class="s">Sauve ta série si tu oublies un jour. Tu en as ' + sh + " sur " + E.SHIELD_MAX + '.</div><div class="price">' + ic("token", 16) + E.SHIELD_PRICE + '</div></div><button class="btn sm" data-act="buy" data-kind="shield"' + (sh >= E.SHIELD_MAX || tokens() < E.SHIELD_PRICE ? ' aria-disabled="true"' : "") + ">" + (sh >= E.SHIELD_MAX ? "Complet" : (tokens() < E.SHIELD_PRICE ? "Il manque " + (E.SHIELD_PRICE - tokens()) : "Acheter")) + "</button></div>";
+      h += '<div class="item"><div class="ic" style="color:var(--s-fire)">' + ic("shield", 24) + '</div><div class="tx"><div class="t">Bouclier de série</div><div class="s">Sauve ta série si tu oublies un jour. Tu en as ' + sh + " sur " + E.SHIELD_MAX + '.</div><div class="price">' + ic("token", 16) + E.SHIELD_PRICE + '</div></div><button class="btn sm" data-act="buy" data-kind="shield"' + (sh >= E.SHIELD_MAX || tokens() < E.SHIELD_PRICE ? ' aria-disabled="true"' : "") + ">" + (sh >= E.SHIELD_MAX ? "Complet" : (tokens() < E.SHIELD_PRICE ? "Il manque " + (E.SHIELD_PRICE - tokens()) : "Acheter")) + "</button></div>";
     } else {
       Object.keys(ACC).forEach(function (id) {
         var a = ACC[id], key = "acc:" + id, own = a.price === 0 || E.owns(state, key), used = state.settings.accent === id, sw = effTheme() === "day" ? a.day : a.night, act;
@@ -1044,8 +1072,8 @@ MQ.run(function () {
   }
   function renderContestResult() {
     var S = V.session, C = S.contest, sc = C.score, rec = state.contest[C.key];
-    return '<div class="screen"><div class="main center"><div class="big">' + ic("trophy", 40) + "</div><h2>Concours terminé !</h2>" +
-      '<div class="card" style="text-align:left"><div class="stat"><span>Score</span><b style="color:var(--acc-text)">' + sc.total + ' pts</b></div><div class="stat"><span>Bonnes réponses</span><b>' + sc.right + " / " + sc.n + '</b></div><div class="stat"><span>Temps total</span><b>' + fmtMs(sc.ms) + '</b></div><div class="stat"><span>Temps par réponse</span><b>' + fmtMs(sc.avgMs) + '</b></div><div class="stat"><span>Ton record</span><b>' + rec.best + " pts</b></div></div>" +
+    return '<div class="screen"><div class="main center"><div class="big" style="color:var(--s-gold);border-color:var(--s-gold)">' + ic("trophy", 40) + "</div><h2>Concours terminé !</h2>" +
+      '<div class="card" style="text-align:left"><div class="stat"><span>Score</span><b>' + sc.total + ' pts</b></div><div class="stat"><span>Bonnes réponses</span><b>' + sc.right + " / " + sc.n + '</b></div><div class="stat"><span>Temps total</span><b>' + fmtMs(sc.ms) + '</b></div><div class="stat"><span>Temps par réponse</span><b>' + fmtMs(sc.avgMs) + '</b></div><div class="stat"><span>Ton record</span><b>' + rec.best + " pts</b></div></div>" +
       (C.rec ? '<p style="color:var(--text)"><b>🏆 Nouveau record !</b></p>' : "") + (sc.perfect ? '<p style="color:var(--text2)">✅ Sans-faute : +50 points.</p>' : "") +
       '<p class="note" style="margin:10px 0">Les points de concours ne donnent pas de jetons. Seul ton meilleur score compte : tu peux rejouer sans risque.</p></div>' +
       '<div class="bottom"><button class="btn" data-act="contest-retry" data-key="' + esc(C.key) + '">Rejouer</button><button class="btn ghost" data-act="home" style="margin-top:8px">Retour</button></div></div>';
@@ -1057,7 +1085,7 @@ MQ.run(function () {
     ["maths", "elec"].forEach(function (s) {
       var list = listOf(s); if (!list.length) return;
       var chs = chaptersOf(list), name = s === "elec" ? "Électricité" : "Maths";
-      h += '<div class="card"><div class="kick" style="margin:0 0 6px">' + name + '</div><div class="bal"><div><div class="balnum" style="color:var(--acc-text)">' + E.contestTotal(state, s) + '</div><div class="note" style="margin:2px 0 0">points de concours (somme de tes records)</div></div></div></div>';
+      h += '<div class="card"><div class="kick" style="margin:0 0 6px">' + name + '</div><div class="bal"><div><div class="balnum" style="color:var(--text)">' + E.contestTotal(state, s) + '</div><div class="note" style="margin:2px 0 0">points de concours (somme de tes records)</div></div></div></div>';
       chs.forEach(function (c, i) {
         var key = s + ":" + (i + 1), k = contestKind(key, c.ids), rec = state.contest[key], act;
         if (k === "locked") act = '<button class="btn sm ghost" disabled aria-label="Verrouillé">' + ic("lock", 16) + " " + chapDone(c.ids) + "/" + c.ids.length + "</button>";
@@ -1070,7 +1098,7 @@ MQ.run(function () {
   }
 
   /* ---------- profil ---------- */
-  var ROBOT = '<svg width="72" height="72" viewBox="0 0 72 72" fill="none" role="img" aria-label="Avatar : un petit robot oscilloscope"><path d="M36 10v8" stroke="var(--acc)" stroke-width="2.5" stroke-linecap="round"/><circle cx="36" cy="8" r="3.5" fill="var(--c-mag)"/><rect x="6" y="32" width="5" height="12" rx="2" fill="var(--acc)"/><rect x="61" y="32" width="5" height="12" rx="2" fill="var(--acc)"/><rect x="12" y="18" width="48" height="38" rx="10" fill="var(--surf)" stroke="var(--acc)" stroke-width="2.5"/><rect x="22" y="29" width="6" height="11" rx="3" fill="var(--acc)"/><rect x="44" y="29" width="6" height="11" rx="3" fill="var(--acc)"/><path d="M24 47C28 42 32 42 36 47S44 52 48 47" stroke="var(--c-mag)" stroke-width="2.5" stroke-linecap="round"/><rect x="22" y="58" width="28" height="10" rx="4" fill="var(--surf2)" stroke="var(--acc)" stroke-width="2"/></svg>';
+  var ROBOT = '<svg width="72" height="72" viewBox="0 0 72 72" fill="none" role="img" aria-label="Avatar : un petit robot oscilloscope"><path d="M36 10v8" stroke="var(--text2)" stroke-width="2.5" stroke-linecap="round"/><circle cx="36" cy="8" r="3.5" fill="var(--c-mag)"/><rect x="6" y="32" width="5" height="12" rx="2" fill="var(--acc)"/><rect x="61" y="32" width="5" height="12" rx="2" fill="var(--acc)"/><rect x="12" y="18" width="48" height="38" rx="10" fill="var(--surf)" stroke="var(--text2)" stroke-width="2.5"/><rect x="22" y="29" width="6" height="11" rx="3" fill="var(--acc)"/><rect x="44" y="29" width="6" height="11" rx="3" fill="var(--acc)"/><path d="M24 47C28 42 32 42 36 47S44 52 48 47" stroke="var(--c-mag)" stroke-width="2.5" stroke-linecap="round"/><rect x="22" y="58" width="28" height="10" rx="4" fill="var(--surf2)" stroke="var(--text2)" stroke-width="2"/></svg>';
   function calendarUrl() {
     var hr = state.settings.remindHour || 21, now = new Date(), d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     if (now.getHours() >= hr) d.setDate(d.getDate() + 1);
@@ -1086,11 +1114,11 @@ MQ.run(function () {
     var cs = cloud.status === "cloud" ? "Ta progression est aussi gardée dans ton compte Claude." : (cloud.status === "error" ? "Le compte ne répond pas : la progression reste sur cet appareil." : (storageOk ? "Ta progression est gardée sur cet appareil seulement. Pense à copier ton code de sauvegarde." : "Rien n'est gardé sur cet appareil. Copie ton code de sauvegarde après chaque séance."));
     var c = streakNow();
     var h = '<div class="avatar">' + ROBOT + '<div class="nm"><input class="name" id="pname" maxlength="20" placeholder="Ton pseudo" aria-label="Ton pseudo" value="' + esc(V.draft.pname !== undefined ? V.draft.pname : state.profile.name) + '" autocomplete="off"><div class="note" style="margin-top:4px">BUT R&amp;T · 1re année</div></div></div>' +
-      '<div class="sgrid"><div class="sbox"><div class="l">Série</div><div class="v">' + c + ' <small>j · record ' + Math.max(state.streak.best, c) + '</small></div></div>' +
-      '<div class="sbox"><div class="l">Étoiles</div><div class="v">' + E.totalStars(state, NOTIONS) + ' <small>/ ' + NOTIONS.length * 3 + '</small></div></div>' +
-      '<div class="sbox"><div class="l">Jetons</div><div class="v" style="color:var(--c-mag)">' + tokens() + '</div></div>' +
+      '<div class="sgrid"><div class="sbox"><div class="l">Série</div><div class="v" style="color:var(--s-fire)">' + c + ' <small>j · record ' + Math.max(state.streak.best, c) + '</small></div></div>' +
+      '<div class="sbox"><div class="l">Étoiles</div><div class="v" style="color:var(--s-star)">' + E.totalStars(state, NOTIONS) + ' <small>/ ' + NOTIONS.length * 3 + '</small></div></div>' +
+      '<div class="sbox"><div class="l">Jetons</div><div class="v" style="color:var(--s-tok)">' + tokens() + '</div></div>' +
       '<div class="sbox"><div class="l">Notions apprises</div><div class="v">' + learned + ' <small>/ ' + NOTIONS.length + "</small></div></div></div>" +
-      '<div class="card" style="margin-top:12px"><div style="display:flex;align-items:center;gap:12px"><span style="color:var(--c-amb)">' + ic("shield", 26) + '</span><div><b>Boucliers de série : ' + E.shieldsAvail(state) + '</b><div class="note">Un bouclier sauve ta série si tu manques un jour. Il s\'achète en boutique.</div></div></div></div>' +
+      '<div class="card" style="margin-top:12px"><div style="display:flex;align-items:center;gap:12px"><span style="color:var(--s-fire)">' + ic("shield", 26) + '</span><div><b>Boucliers de série : ' + E.shieldsAvail(state) + '</b><div class="note">Un bouclier sauve ta série si tu manques un jour. Il s\'achète en boutique.</div></div></div></div>' +
       '<button class="linkrow" data-act="open-tour" style="margin-top:14px">' + ic("help", 22) + "<span>Comment ça marche ?</span>" + ic("arrow", 18) + "</button>" +
       '<div class="kick dim" style="margin:20px 0 0">Réglages</div><div class="rows">' +
       '<div class="srow"><span class="k">Langue</span><span class="v">Français</span></div>' +
@@ -1145,7 +1173,7 @@ MQ.run(function () {
   var TOUR = [
     { ic: "play", t: "Bienvenue !", p: ["<b>1 notion de maths par jour</b>, en 5 à 10 minutes.", "Des cartes courtes, puis des exercices. Pas de stress."] },
     { ic: "refresh", t: "Pour bien retenir", rows: [["book", "<b>1.</b> Tu lis un mini-cours."], ["check", "<b>2.</b> Tu fais quelques exercices."], ["cal", "<b>3.</b> L'appli te redemande la notion <b>3, 7, 14, 30 puis 90 jours</b> plus tard."], ["bulb", "Une erreur ? Pas grave : tu la revois tout de suite."]] },
-    { ic: "star", t: "Série, étoiles, jetons", rows: [["flame", "<b>Série</b> : les jours d'affilée où tu t'entraînes.", "var(--c-amb)"], ["star", "<b>Étoiles</b> : ta maîtrise de chaque notion.", "var(--c-cyan)"], ["token", "<b>Jetons</b> : tu en gagnes chaque jour et tu les dépenses dans la Boutique.", "var(--c-mag)"]] },
+    { ic: "star", t: "Série, étoiles, jetons", rows: [["flame", "<b>Série</b> : les jours d'affilée où tu t'entraînes.", "var(--s-fire)"], ["star", "<b>Étoiles</b> : ta maîtrise de chaque notion.", "var(--s-star)"], ["token", "<b>Jetons</b> : tu en gagnes chaque jour et tu les dépenses dans la Boutique.", "var(--s-tok)"]] },
     { ic: "check", t: "Prêt ?", p: ["Sur l'écran <b>Maths</b>, appuie sur <b>Commencer</b> : ta première notion t'attend.", "Tu peux relire cette aide dans <b>Profil › Comment ça marche ?</b>"] }
   ];
   function renderTour() {
