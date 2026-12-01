@@ -7,7 +7,7 @@ const fs = require("fs"), path = require("path"), crypto = require("crypto");
 const SRC = process.env.SRC;                                         // dossier avec index.html, engine.js, lib.js, bloc*.js, meta.js
 const OUT = process.env.OUT || path.resolve("maths-pages");
 if (!SRC) { console.error("SRC manquant (dossier des sources de l'appli)"); process.exit(1); }
-const VERSION = process.env.VERSION || "6.2";
+const VERSION = process.env.VERSION || "6.3";
 const DATE = process.env.BUILD_DATE || "01/12/2026";
 const COURSES_OUT = process.env.COURSES_OUT || path.join(path.dirname(path.resolve(OUT)), "maths-cours");
 const COURSES_REPO = process.env.COURSES_REPO || "mapaw0001/maths-quotidien-cours", COURSES_PATH = process.env.COURSES_PATH || "content.enc.json", COURSES_REF = process.env.COURSES_REF || "main";
@@ -109,6 +109,7 @@ wr("manifest.webmanifest", JSON.stringify({
 }, null, 2));
 const NOTES = (process.env.NOTES ? JSON.parse(process.env.NOTES) : [
   "Un seul scan : scanne le QR code, appuie sur « Ouvrir l'appli » (ou « Télécharger » la 1re fois) : les cours se chargent tout seuls.",
+  "Ton pseudo se verrouille (cadenas) une fois enregistré : appuie dessus pour le modifier.",
   "Nouveau design : noir pur en mode sombre, entête bien séparée, icônes de l'entête en couleur, couleur phare seulement sur les boutons importants.",
   "Nouveau : parcours en chapitres, ronds « concours » en bonus et onglet Classement (ton record, sans serveur).",
   "Les cours ne sont pas dans l'appli ni sur le site public : ils se téléchargent avec ton QR code.",

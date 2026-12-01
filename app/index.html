@@ -264,7 +264,7 @@ sup.s,sub.s{font-size:.78em;line-height:0}
 .name::placeholder{color:var(--faint)}
 .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .sbox{background:var(--surf);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
-.sbox .l{font-size:13px;color:var(--dim)}.sbox .v{font:700 26px/1.2 'JetBrains Mono',monospace;color:var(--text)}.sbox .v small{font-size:13px;color:var(--dim);font-weight:500}
+.sbox .l{font-size:13px;color:var(--dim)}.sbox .v{font:700 26px/1.2 'JetBrains Mono',monospace;color:var(--text)}.sbox .v small{display:block;font-size:13px;color:var(--dim);font-weight:500;margin-top:2px}
 .wk{display:flex;gap:6px;margin-top:8px}.wk i{flex:1;height:8px;border-radius:4px;background:var(--surf2)}.wk i.on{background:var(--c-amb)}
 .srow{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:6px 14px;border-bottom:1px solid var(--line)}
 .srow:last-child{border-bottom:0}.srow .k{font-weight:500}.srow .v{color:var(--dim);font-size:15px;text-align:right}
@@ -354,6 +354,11 @@ html[data-theme="day"] .seg button.on{background:var(--surf)}
 .bal svg,.bal .balnum{color:var(--s-tok)}
 .price svg{color:var(--s-tok)}
 .stars{color:var(--s-star)}.stars .e{color:var(--faint)}
+.namebox{position:relative}.namebox .name{padding-right:44px}
+.namebox .nic{position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--dim);display:flex;pointer-events:none}
+.name.locked{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;cursor:pointer;background:var(--surf2);border-color:var(--line);color:var(--text2)}
+.name.locked span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.name.locked svg{color:var(--dim);flex:none}
 </style>
 </head>
 <body>
@@ -408,6 +413,7 @@ MQ.run(function () {
     check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
     play: '<path d="M8 5.5v13l11-6.5z"/>',
     lock: '<path d="M7 11V8a5 5 0 0 1 10 0v3"/><path d="M6 11h12v9H6z"/>',
+    unlock: '<path d="M7 11V8a5 5 0 0 1 9.6-2"/><path d="M6 11h12v9H6z"/>',
     hourglass: '<path d="M7 4h10M7 20h10"/><path d="M8 4v3a4 4 0 0 0 2 3.4L12 12l-2 1.6A4 4 0 0 0 8 17v3M16 4v3a4 4 0 0 1-2 3.4L12 12l2 1.6A4 4 0 0 1 16 17v3"/>',
     refresh: '<path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4h-4"/>',
     crown: '<path d="M4 18h16"/><path d="M5 18L4 8l5 4 3-6 3 6 5-4-1 10"/>',
@@ -801,6 +807,13 @@ MQ.run(function () {
   }
 
   /* ---------- barre du haut et onglets ---------- */
+  /* pseudo : une fois enregistré, il est grisé avec un cadenas ; un appui le déverrouille pour le modifier */
+  function nameHtml() {
+    var nm = state.profile.name || "";
+    if (nm && !V.editName) return '<button type="button" class="name locked" data-act="edit-name" aria-label="Pseudo : ' + esc(nm) + '. Appuie pour le modifier"><span>' + esc(nm) + "</span>" + ic("lock", 20) + "</button>";
+    return '<div class="namebox"><input class="name" id="pname" maxlength="20" placeholder="Ton pseudo" aria-label="Ton pseudo" enterkeyhint="done" value="' + esc(V.draft.pname !== undefined ? V.draft.pname : nm) + '" autocomplete="off"><span class="nic" aria-hidden="true">' + ic("unlock", 20) + "</span></div>";
+  }
+  function refreshName() { var w = document.getElementById("namewrap"); if (w) w.innerHTML = nameHtml(); }
   function topbar() {
     var t = today(), sn = E.streakNow(state, t), ts = E.totalStars(state, NOTIONS), tk = tokens();
     function chip(cls, k, icon, num, label, aria) { return '<button class="chip ' + cls + '" data-act="explain" data-k="' + k + '" aria-label="' + aria + ' : touche pour comprendre">' + ic(icon, 20) + '<span class="cc"><b>' + num + '</b><span class="cl">' + label + "</span></span></button>"; }
@@ -1113,7 +1126,7 @@ MQ.run(function () {
     NOTIONS.forEach(function (n) { var s = state.notions[n.id]; if (s && s.status === "learned") learned++; });
     var cs = cloud.status === "cloud" ? "Ta progression est aussi gardée dans ton compte Claude." : (cloud.status === "error" ? "Le compte ne répond pas : la progression reste sur cet appareil." : (storageOk ? "Ta progression est gardée sur cet appareil seulement. Pense à copier ton code de sauvegarde." : "Rien n'est gardé sur cet appareil. Copie ton code de sauvegarde après chaque séance."));
     var c = streakNow();
-    var h = '<div class="avatar">' + ROBOT + '<div class="nm"><input class="name" id="pname" maxlength="20" placeholder="Ton pseudo" aria-label="Ton pseudo" value="' + esc(V.draft.pname !== undefined ? V.draft.pname : state.profile.name) + '" autocomplete="off"><div class="note" style="margin-top:4px">BUT R&amp;T · 1re année</div></div></div>' +
+    var h = '<div class="avatar">' + ROBOT + '<div class="nm"><div id="namewrap">' + nameHtml() + '</div><div class="note" style="margin-top:4px">BUT R&amp;T · 1re année</div></div></div>' +
       '<div class="sgrid"><div class="sbox"><div class="l">Série</div><div class="v" style="color:var(--s-fire)">' + c + ' <small>j · record ' + Math.max(state.streak.best, c) + '</small></div></div>' +
       '<div class="sbox"><div class="l">Étoiles</div><div class="v" style="color:var(--s-star)">' + E.totalStars(state, NOTIONS) + ' <small>/ ' + NOTIONS.length * 3 + '</small></div></div>' +
       '<div class="sbox"><div class="l">Jetons</div><div class="v" style="color:var(--s-tok)">' + tokens() + '</div></div>' +
@@ -1207,6 +1220,7 @@ MQ.run(function () {
     var el = ev.target.closest("[data-act]"); if (!el) return;
     if (el.classList.contains("overlay") && ev.target !== el) return; // clic dans la feuille : on ignore le fond
     var a = el.getAttribute("data-act"), id = el.getAttribute("data-id"), S = V.session;
+    if (a !== "edit-name") V.editName = false;
     if (/^(tab|chap|open-plan|open-fiche|sub-back|node|learn|relearn|review|practice|view|home|start-today|contest|contest-go|contest-retry)$/.test(a) && V.toast) { V.toast = null; if (V.toastT) clearTimeout(V.toastT); }
     if ((a === "lesson-next" || a === "continue" || a === "understood" || a === "series-again" || a === "relesson" || a === "lesson-back" || a === "check" || a === "home" || a === "quit" || a === "buy-do") && tooFast()) return;
     switch (a) {
@@ -1220,6 +1234,7 @@ MQ.run(function () {
       case "contest": openContest(el.getAttribute("data-key")); break;
       case "contest-go": { var ck = V.pending && V.pending.kind === "contest" ? V.pending.key : null; V.dialog = null; V.pending = null; if (ck) startContest(ck); else render(); break; }
       case "contest-retry": startContest(el.getAttribute("data-key")); break;
+      case "edit-name": V.editName = true; refreshName(); var pi = document.getElementById("pname"); if (pi) { pi.focus(); try { pi.select(); } catch (e) {} } break;
       case "tab": V.tab = el.getAttribute("data-tab"); V.sub = null; render(); window.scrollTo(0, 0); break;
       case "chap": V.chap = +el.getAttribute("data-n"); render(); break;
       case "chap-e": V.chapE = +el.getAttribute("data-n"); render(); break;
@@ -1302,6 +1317,11 @@ MQ.run(function () {
       V.session.step.cur.input = ev.target.value;
       var b = document.getElementById("checkbtn"); if (b) b.disabled = !ev.target.value.trim();
     }
+  });
+  app.addEventListener("focusout", function (ev) {                    /* on quitte le champ pseudo : il est enregistré et se verrouille */
+    var t = ev.target; if (!t || t.id !== "pname" || !app.contains(t)) return;
+    state.profile.name = String(t.value).trim().slice(0, 20); delete V.draft.pname; persist();
+    V.editName = false; refreshName();
   });
   app.addEventListener("change", function (ev) {
     var t = ev.target;
