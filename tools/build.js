@@ -29,7 +29,7 @@ const sub = (t) => t.replace(/__VERSION__/g, VERSION);
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
 
 /* 1. cours chiffrés : un seul paquet, dans l'ordre des balises de index.html */
-const BLOCS = ["bloc1.js", "bloc1b.js", "bloc-elec1.js", "bloc-elec2.js", "bloc-mat1.js", "meta.js"];
+const BLOCS = ["bloc1.js", "bloc1b.js", "bloc2.js", "bloc3.js", "bloc4.js", "bloc-elec1.js", "bloc-elec2.js", "bloc-mat1.js", "meta.js"];
 const plain = BLOCS.map((f) => rd(path.join(SRC, f))).join("\n;\n");
 const ITER = 600000;                                                                      // clé de 256 bits au hasard + 600 000 tours : double verrou, même si l'un des deux était un jour affaibli
 const sha12 = (t) => crypto.createHash("sha256").update(t).digest("hex").slice(0, 12);
@@ -109,6 +109,7 @@ wr("manifest.webmanifest", JSON.stringify({
 }, null, 2));
 const NOTES = (process.env.NOTES ? JSON.parse(process.env.NOTES) : [
   "Nouveau : glisse le doigt à gauche ou à droite pour passer d'un onglet à l'autre (la page suit ton doigt). La barre du bas marche toujours.",
+  "Nouveau : le Cours n°1 de maths est complet (4 chapitres, 42 notions) avec 6 nouvelles fiches dans la boutique.",
   "Nouveau : le Cours n°2 de maths arrive (onglet Maths, bouton « Cours n°2 ») avec son 1er chapitre de 8 notions. La suite arrive chapitre par chapitre.",
   "Un seul scan : scanne le QR code, appuie sur « Ouvrir l'appli » (ou « Télécharger » la 1re fois) : les cours se chargent tout seuls.",
   "Ton pseudo se verrouille (cadenas) une fois enregistré : appuie dessus pour le modifier.",
