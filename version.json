@@ -1,10 +1,12 @@
 {
-  "version": "6.3",
-  "build": "20706f5fb7",
+  "version": "6.4",
+  "build": "8f0fb5b7ce",
   "date": "01/12/2026",
   "min": "6.0",
-  "content": "ac1eed5ab7fa",
+  "content": "cc694a941337",
   "notes": [
+    "Nouveau : glisse le doigt à gauche ou à droite pour passer d'un onglet à l'autre (la page suit ton doigt). La barre du bas marche toujours.",
+    "Nouveau : le Cours n°2 de maths arrive (onglet Maths, bouton « Cours n°2 ») avec son 1er chapitre de 8 notions. La suite arrive chapitre par chapitre.",
     "Un seul scan : scanne le QR code, appuie sur « Ouvrir l'appli » (ou « Télécharger » la 1re fois) : les cours se chargent tout seuls.",
     "Ton pseudo se verrouille (cadenas) une fois enregistré : appuie dessus pour le modifier.",
     "Nouveau design : noir pur en mode sombre, entête bien séparée, icônes de l'entête en couleur, couleur phare seulement sur les boutons importants.",

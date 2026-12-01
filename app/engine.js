@@ -96,7 +96,7 @@
     if (s.contest && typeof s.contest === "object") {
       Object.keys(s.contest).forEach(function (k) {
         var c = s.contest[k];
-        if (!/^(maths|elec):\d{1,2}$/.test(k) || !c || typeof c !== "object") return;
+        if (!/^(maths|maths2|elec):\d{1,2}$/.test(k) || !c || typeof c !== "object") return;
         var ci = function (x, mx) { return isNum(x) && x > 0 ? Math.min(Math.floor(x), mx) : 0; };
         d.contest[k] = { best: ci(c.best, CONTEST_CAP), runs: ci(c.runs, 100000), last: ci(c.last, CONTEST_CAP), day: ci(c.day, 1e6) };
       });

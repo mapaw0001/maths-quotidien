@@ -7,7 +7,7 @@ const fs = require("fs"), path = require("path"), crypto = require("crypto");
 const SRC = process.env.SRC;                                         // dossier avec index.html, engine.js, lib.js, bloc*.js, meta.js
 const OUT = process.env.OUT || path.resolve("maths-pages");
 if (!SRC) { console.error("SRC manquant (dossier des sources de l'appli)"); process.exit(1); }
-const VERSION = process.env.VERSION || "6.3";
+const VERSION = process.env.VERSION || "6.4";
 const DATE = process.env.BUILD_DATE || "01/12/2026";
 const COURSES_OUT = process.env.COURSES_OUT || path.join(path.dirname(path.resolve(OUT)), "maths-cours");
 const COURSES_REPO = process.env.COURSES_REPO || "mapaw0001/maths-quotidien-cours", COURSES_PATH = process.env.COURSES_PATH || "content.enc.json", COURSES_REF = process.env.COURSES_REF || "main";
@@ -29,7 +29,7 @@ const sub = (t) => t.replace(/__VERSION__/g, VERSION);
 fs.rmSync(OUT, { recursive: true, force: true }); fs.mkdirSync(OUT, { recursive: true });
 
 /* 1. cours chiffrés : un seul paquet, dans l'ordre des balises de index.html */
-const BLOCS = ["bloc1.js", "bloc1b.js", "bloc-elec1.js", "bloc-elec2.js", "meta.js"];
+const BLOCS = ["bloc1.js", "bloc1b.js", "bloc-elec1.js", "bloc-elec2.js", "bloc-mat1.js", "meta.js"];
 const plain = BLOCS.map((f) => rd(path.join(SRC, f))).join("\n;\n");
 const ITER = 600000;                                                                      // clé de 256 bits au hasard + 600 000 tours : double verrou, même si l'un des deux était un jour affaibli
 const sha12 = (t) => crypto.createHash("sha256").update(t).digest("hex").slice(0, 12);
@@ -108,6 +108,8 @@ wr("manifest.webmanifest", JSON.stringify({
   icons: [{ src: "icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" }, { src: "icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" }, { src: "icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }]
 }, null, 2));
 const NOTES = (process.env.NOTES ? JSON.parse(process.env.NOTES) : [
+  "Nouveau : glisse le doigt à gauche ou à droite pour passer d'un onglet à l'autre (la page suit ton doigt). La barre du bas marche toujours.",
+  "Nouveau : le Cours n°2 de maths arrive (onglet Maths, bouton « Cours n°2 ») avec son 1er chapitre de 8 notions. La suite arrive chapitre par chapitre.",
   "Un seul scan : scanne le QR code, appuie sur « Ouvrir l'appli » (ou « Télécharger » la 1re fois) : les cours se chargent tout seuls.",
   "Ton pseudo se verrouille (cadenas) une fois enregistré : appuie dessus pour le modifier.",
   "Nouveau design : noir pur en mode sombre, entête bien séparée, icônes de l'entête en couleur, couleur phare seulement sur les boutons importants.",

@@ -38,6 +38,40 @@
   L.add = function (n) { window.NOTIONS.push(n); };
   /* Électricité : même format ; `part` = titre de la partie, affiché sous le rond de la 1re notion de cette partie. */
   L.addE = function (n, part) { n.subj = "elec"; if (part) n.pk = part; window.NOTIONS.push(n); };
+  /* Matrices (cours n°2) : calculs exacts pour fabriquer les réponses des exercices, et affichage.
+     Une matrice = tableau de lignes, ex. [[1,2],[3,4]]. Les réponses numériques sont CALCULÉES, jamais recopiées à la main. */
+  var Mx = L.M = {};
+  Mx.fmt = function (v) { if (typeof v !== "number") return String(v); v = Math.round(v * 1e6) / 1e6; if (v === 0) v = 0; return String(v).replace("-", "−").replace(".", ","); };
+  Mx.dim = function (A) { return [A.length, A[0].length]; };
+  Mx.mul = function (A, B) {
+    var n = A.length, p = B.length, m = B[0].length, C = [], i, j, k, s;
+    if (A[0].length !== p) throw new Error("tailles incompatibles");
+    for (i = 0; i < n; i++) { C[i] = []; for (j = 0; j < m; j++) { s = 0; for (k = 0; k < p; k++) s += A[i][k] * B[k][j]; C[i][j] = s; } }
+    return C;
+  };
+  Mx.add = function (A, B) { return A.map(function (r, i) { return r.map(function (v, j) { return v + B[i][j]; }); }); };
+  Mx.sub = function (A, B) { return A.map(function (r, i) { return r.map(function (v, j) { return v - B[i][j]; }); }); };
+  Mx.scale = function (k, A) { return A.map(function (r) { return r.map(function (v) { return k * v; }); }); };
+  Mx.tr = function (A) { return A[0].map(function (_, j) { return A.map(function (r) { return r[j]; }); }); };
+  Mx.eye = function (n) { var I = [], i, j; for (i = 0; i < n; i++) { I[i] = []; for (j = 0; j < n; j++) I[i][j] = i === j ? 1 : 0; } return I; };
+  Mx.eq = function (A, B) { return JSON.stringify(A) === JSON.stringify(B); };
+  /* affichage dans le cours : crochets dessinés par la feuille de style (.mat) ; o.hl = [i,j] met un coefficient en évidence (0-based) */
+  /* Matrice en HTML. Pas de <table> : une table dans un <p> casse la page (le navigateur ferme le paragraphe).
+     On utilise une grille en ligne (inline-grid) faite de <span>. o.hl = [ligne, colonne] à surligner (à partir de 0). */
+  Mx.html = function (A, o) {
+    o = o || {};
+    var h = '<span class="mat" role="img" aria-label="matrice ' + A.length + " lignes, " + A[0].length + " colonnes : " + A.map(function (r) { return r.map(function (v) { return typeof v === "number" ? Mx.fmt(v) : String(v).replace(/<[^>]+>/g, ""); }).join(" "); }).join(" ; ") + '">' +
+      '<span class="mg" aria-hidden="true" style="grid-template-columns:repeat(' + A[0].length + ',auto)">';
+    A.forEach(function (r, i) {
+      r.forEach(function (v, j) { var hl = o.hl && o.hl[0] === i && o.hl[1] === j; h += "<span" + (hl ? ' class="hl"' : "") + ">" + (typeof v === "number" ? Mx.fmt(v) : v) + "</span>"; });
+    });
+    return h + "</span></span>";
+  };
+  /* texte simple pour les choix des QCM (les choix sont du texte, pas du HTML) : lignes séparées par « ; » */
+  Mx.txt = function (A) { return "[" + A.map(function (r) { return r.map(Mx.fmt).join(" "); }).join(" ; ") + "]"; };
+
+  /* Cours n°2 de maths : même format ; `part` = titre du chapitre, affiché sous le rond de la 1re notion du chapitre. */
+  L.addM2 = function (n, part) { n.subj = "maths2"; if (part) n.pk = part; window.NOTIONS.push(n); };
   /* Titres des cours, des parties et des fiches de la boutique : dans le contenu chiffré, jamais dans le code public. */
   L.meta = function (o) { window.COURSE = o; };
 
