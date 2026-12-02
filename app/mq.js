@@ -1,4 +1,4 @@
-/* Maths Quotidien — accès aux cours par QR code, installation et mises à jour (version 6.6).
+/* Maths Quotidien — accès aux cours par QR code, installation et mises à jour (version 6.7).
    Les cours sont chiffrés (AES-256-GCM) et rangés dans un dépôt PRIVÉ. Le QR code contient, après le « # » du lien (que le navigateur ne
    envoie jamais au serveur), la clé de déchiffrement (k) et un jeton de lecture seule (t) pour télécharger ce fichier.
    Le dépôt public ne contient donc ni les cours (même chiffrés), ni la clé, ni le jeton. */
@@ -10,7 +10,7 @@
   var APK = false; try { APK = /MQApp\//.test(navigator.userAgent) && !!window.AndroidMQ; } catch (e) {}
   var SITE = "https://mapaw0001.github.io/maths-quotidien/", APK_URL = "https://github.com/mapaw0001/maths-quotidien/releases/latest/download/maths-quotidien.apk", APK_PKG = "io.github.mapaw0001.mathsquotidien";
   var VROOT = APK ? SITE : ROOT;                                                  // où lire version.json
-  var MQ = (window.MQ = { appUrl: APK ? "" : ROOT, apk: APK, version: "6.6", build: "8405c8dd60", _deferred: null, _start: null, onchange: null });
+  var MQ = (window.MQ = { appUrl: APK ? "" : ROOT, apk: APK, version: "6.7", build: "b12dae8fc2", _deferred: null, _start: null, onchange: null });
   function changed() { try { if (MQ.onchange) MQ.onchange(); } catch (e) {} }
   var PREFIX = "maths-quotidien-";
   var K = { txt: "mq-content", hash: "mq-content-hash", pw: "mq-pw", tok: "mq-tok", chk: "mq-lastcheck", inst: "mq-inst" };

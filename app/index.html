@@ -558,6 +558,7 @@ MQ.run(function () {
     store();
     cloud.dirty = true;
     scheduleFlush();
+    if (REM && !REM.timer) REM.timer = setTimeout(function () { REM.timer = null; syncReminder(); }, 400);   /* séance finie à 20 h 58 : le rappel de 21 h est retiré tout de suite */
   }
   function scheduleFlush() {
     if (!cloud.db || cloud.timer) return;
@@ -646,6 +647,103 @@ MQ.run(function () {
     beginSession(picked.map(function (id) { return { kind: "review", id: id, practice: true }; }));
     V.session.train = { ids: ids, label: label || "", done: (prev && prev.done) || 0, right: (prev && prev.right) || 0 };
   }
+  /* ---------- séance du jour : proposée à chaque ouverture et à chaque retour sur l'appli ----------
+     Objectif du jour = toutes les révisions dues (règle J+1, J+3, J+7, J+14, J+30, J+90) + les notions à réapprendre
+     + 1 nouvelle leçon au total (n'importe quelle matière). « Plus tard » : la fenêtre se tait 30 min et,
+     dans l'appli Android, un rappel sonne le soir. Objectif atteint : pas de rappel ce jour-là. */
+  var SNOOZE_KEY = KEY + "-snooze", SNOOZE_MS = 30 * 60 * 1000, REM = { last: null };
+  var SUBJ_NAME = { maths: "Maths · Cours n°1", maths2: "Maths · Cours n°2", elec: "Électricité" };
+  function subjects() { return ["maths", "maths2", "elec"].filter(function (s) { return listOf(s).length > 0; }); }
+  function learnedCount(t) {
+    if (state.newDay !== t) return 0;
+    var n = state.newCount || 0;
+    Object.keys(state.newBy || {}).forEach(function (k) { n += state.newBy[k] || 0; });
+    return n;
+  }
+  function dayGoal(t) {
+    if (t === undefined) t = today();
+    var g = { reviews: [], relearnIds: [], newId: null, newSubj: null, learned: learnedCount(t) }, subs = subjects(), pref = subjForTab(V.tab);
+    if (subs.indexOf(pref) > 0) { subs.splice(subs.indexOf(pref), 1); subs.unshift(pref); }    /* la matière ouverte d'abord */
+    subs.forEach(function (s) {
+      var p = E.todayPlan(state, listOf(s), t, 999, s);                                           /* TOUTES les révisions dues */
+      g.reviews = g.reviews.concat(p.reviews); g.relearnIds = g.relearnIds.concat(p.relearn);
+      if (!g.newId && p.newId) { g.newId = p.newId; g.newSubj = s; }
+    });
+    g.due = g.reviews.length; g.relearn = g.relearnIds.length;
+    g.lessonDone = g.learned > 0 || !g.newId;
+    g.done = !g.due && !g.relearn && g.lessonDone;
+    return g;
+  }
+  function startDaily() {
+    var g = dayGoal(), q = [];
+    g.reviews.forEach(function (id) { q.push({ kind: "review", id: id }); });
+    g.relearnIds.forEach(function (id) { q.push({ kind: "learn", id: id, relearn: true }); });
+    if (!g.lessonDone && g.newId) q.push({ kind: "learn", id: g.newId, relearn: false });
+    V.dialog = null; V.pending = null;
+    if (q.length) beginSession(q); else render();
+  }
+  function snoozed() { try { return Date.now() < (+localStorage.getItem(SNOOZE_KEY) || 0); } catch (e) { return false; } }
+  function dailyBlocked() { var h = String(location.hash); return h.indexOf("notour") >= 0 && h.indexOf("daily") < 0; }   /* tests automatiques */
+  function maybePromptDaily() {
+    if (!NOTIONS.length || V.session || V.dialog || V.tour !== null || V.sheet || typing() || snoozed() || dailyBlocked()) return;
+    var g = dayGoal(); if (g.done) return;
+    var rows = [], mins = g.due + 4 * g.relearn + (g.lessonDone ? 0 : 5);
+    if (g.due) rows.push("🔁 <b>" + plural(g.due, "révision", "révisions") + "</b><br><span style='font-size:14px;color:var(--dim)'>règle J+1, J+3, J+7, J+14, J+30, J+90</span>");
+    if (g.relearn) rows.push("🔴 <b>" + plural(g.relearn, "notion", "notions") + " à réapprendre</b>");
+    if (!g.lessonDone) rows.push("✨ <b>1 nouvelle leçon</b> · " + esc(SUBJ_NAME[g.newSubj] || ""));
+    V.dialog = {
+      title: "📅 Ta séance du jour",
+      text: rows.join("<br>") + "<br><span style='font-size:14px;color:var(--dim)'>Environ " + Math.max(5, Math.round(mins)) + " minutes." +
+        remindLine() + "</span>",
+      buttons: [{ label: "Commencer", act: "daily-go" }, { label: "Plus tard, je fais autre chose", act: "daily-later", cls: "ghost" }]
+    };
+    render();
+  }
+  /* rappel Android (pont « AndroidMQ » de l'APK) ; sur le site web, rien ne peut sonner */
+  function bridge() { var B = window.AndroidMQ; return B && typeof B.setReminder === "function" ? B : null; }
+  function canRemind() { return !!bridge(); }
+  function notifState() { var B = bridge(); try { return B && typeof B.notifState === "function" ? String(B.notifState()) : "granted"; } catch (e) { return "granted"; } }
+  function askNotif() { var B = bridge(); try { if (B && notifState() === "ask" && typeof B.askNotif === "function") B.askNotif(); } catch (e) {} }
+  function canOpenNotif() { var B = bridge(); return !!(B && typeof B.openNotifSettings === "function"); }
+  function goalText(g) {
+    var bits = [];
+    if (g.due + g.relearn) bits.push(plural(g.due + g.relearn, "révision", "révisions"));
+    if (!g.lessonDone) bits.push("1 nouvelle leçon");
+    return "Ta séance du jour t'attend" + (bits.length ? " : " + bits.join(" + ") : "") + ".";
+  }
+  function remindHour() { return state.settings.remindHour || 21; }
+  function reminderPlan() {
+    var hr = remindHour(), now = new Date(), t0 = today();
+    function at(k, h) { return new Date(now.getFullYear(), now.getMonth(), now.getDate() + k, h, 0, 0, 0).getTime(); }
+    var g = dayGoal(t0);
+    if (!g.done) {
+      if (now.getHours() < hr) return { at: at(0, hr), text: goalText(g) };
+      if (hr >= 18 && now.getHours() < 22) return { at: now.getTime() + 60 * 60 * 1000, text: goalText(g) };   /* déjà le soir : dans 1 h (jamais après 23 h) */
+    }
+    for (var k = 1; k <= 7; k++) { var gk = dayGoal(t0 + k); if (!gk.done) return { at: at(k, hr), text: goalText(gk) }; }
+    return null;
+  }
+  /* « à 21 h », « à 23 h 10 », « demain à 21 h », « samedi à 21 h » */
+  function whenText(ms) {
+    var d = new Date(ms), n = new Date(), k = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 864e5);
+    var hm = d.getHours() + " h" + (d.getMinutes() ? " " + pad(d.getMinutes()) : "");
+    return (k === 0 ? "" : k === 1 ? "demain " : ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"][d.getDay()] + " ") + "à " + hm;
+  }
+  /* phrase de la fenêtre du jour : vraie heure du prochain rappel, ou comment l'activer */
+  function remindLine() {
+    if (!canRemind()) return "";
+    var st = notifState(), p = reminderPlan();
+    if (st === "denied") return " Rappel impossible : les notifications sont bloquées (Profil › Rappel de la séance).";
+    if (!p) return "";
+    return st === "granted" ? " Plus tard ? Ton téléphone te le rappellera " + whenText(p.at) + "." : " Plus tard ? Autorise les notifications pour être rappelé " + whenText(p.at) + ".";
+  }
+  function syncReminder(force) {
+    var B = bridge(); if (!B || V.dev || !NOTIONS.length) return;
+    var p = reminderPlan(), sig = p ? p.at + "|" + p.text : "none";
+    if (!force && sig === REM.last) return;
+    REM.last = sig;
+    try { if (p) B.setReminder(String(p.at), String(remindHour()), p.text); else B.cancelReminder(); } catch (e) {}
+  }
   function startToday(s) {
     var plan = planFor(s || "maths", today()), q = [];
     plan.reviews.forEach(function (id) { q.push({ kind: "review", id: id }); });
@@ -685,7 +783,7 @@ MQ.run(function () {
     if (S.stats.right + S.stats.wrong === 0) { V.session = null; }
     render(); window.scrollTo(0, 0);
   }
-  function closeSession() { if (cloud.db && cloud.dirty) { if (cloud.timer) { clearTimeout(cloud.timer); cloud.timer = null; } sync(); } V.session = null; V.dialog = null; render(); window.scrollTo(0, 0); }
+  function closeSession() { setTimeout(function () { syncReminder(); }, 0); if (cloud.db && cloud.dirty) { if (cloud.timer) { clearTimeout(cloud.timer); cloud.timer = null; } sync(); } V.session = null; V.dialog = null; render(); window.scrollTo(0, 0); }
   function startSeries(st) {
     var n = byId(st.id);
     st.round = (st.round || 0) + 1;
@@ -990,7 +1088,7 @@ MQ.run(function () {
 
   /* ---------- planning ---------- */
   function renderPlanning(t) {
-    var rows = [], h = '<p class="note">Les passages se font à J+3, J+7, J+14, J+30 puis J+90 après l\'apprentissage. Une erreur remet la notion à zéro.</p>';
+    var rows = [], h = '<p class="note">Les passages se font à J+1, J+3, J+7, J+14, J+30 puis J+90 après l\'apprentissage. Une erreur remet la notion à zéro.</p>';
     NOTIONS.forEach(function (n) {
       var st = state.notions[n.id], sub, cls = "";
       if (!st) { rows.push({ k: 9e9, n: n, sub: "Pas encore apprise", cls: "" }); return; }
@@ -1178,7 +1276,7 @@ MQ.run(function () {
   }
   function renderProfile(t) {
     var hr = state.settings.remindHour || 21, npd = state.settings.newPerDay, opts = "", th = state.settings.theme, learned = 0;
-    for (var i = 6; i <= 23; i++) opts += '<option value="' + i + '"' + (i === hr ? " selected" : "") + ">" + i + " h</option>";
+    for (var i = Math.min(6, hr); i <= 23; i++) opts += '<option value="' + i + '"' + (i === hr ? " selected" : "") + ">" + i + " h</option>";
     NOTIONS.forEach(function (n) { var s = state.notions[n.id]; if (s && s.status === "learned") learned++; });
     var cs = cloud.status === "cloud" ? "Ta progression est aussi gardée dans ton compte Claude." : (cloud.status === "error" ? "Le compte ne répond pas : la progression reste sur cet appareil." : (storageOk ? "Ta progression est gardée sur cet appareil seulement. Pense à copier ton code de sauvegarde." : "Rien n'est gardé sur cet appareil. Copie ton code de sauvegarde après chaque séance."));
     var c = streakNow();
@@ -1198,9 +1296,12 @@ MQ.run(function () {
       '<div class="srow" data-act="vtap"><span class="k">Version</span><span class="v">v' + APP_VERSION + " · Oscillo</span></div>" +
       '<div class="srow"><span class="k">Licence</span><span class="v">Tous droits réservés</span></div></div>' +
       '<p class="note">Seul le français est disponible pour l\'instant. Appli personnelle de l\'auteur : ne pas copier ni partager. Le contenu vient de cours de l\'école : ne pas le diffuser sans accord.</p>' +
-      '<div class="card"><details data-key="alarm"' + (V.open.alarm ? " open" : "") + '><summary>Rappel du soir</summary><p>Heure : <select data-change="hour" aria-label="Heure du rappel">' + opts + '</select></p>' +
+      '<div class="card"><details data-key="alarm"' + (V.open.alarm ? " open" : "") + '><summary>Rappel de la séance</summary><p>Heure : <select data-change="hour" aria-label="Heure du rappel">' + opts + '</select></p>' +
+      (canRemind() ? '<p class="note"><b>Rappel automatique</b> à ' + hr + ' h si ta séance du jour (révisions + 1 leçon) n\'est pas faite' + (hr >= 18 ? ' (ou 1 h après ta visite si tu ouvres l\'appli plus tard le soir)' : '') + '. Si tout est fait, pas de rappel ce jour-là.</p>' +
+        (function () { var p = reminderPlan(); return '<p class="note">Prochain rappel : <b>' + (p ? whenText(p.at) : "aucun pour l'instant") + "</b>.</p>"; })() +
+        (notifState() === "denied" ? '<p class="note" style="color:var(--bad)">Les notifications sont bloquées : rien ne peut sonner.</p>' + (canOpenNotif() ? '<button class="btn" data-act="notif-settings">Ouvrir les réglages des notifications</button>' : '<p class="note">Réglages › Applications › Maths Quotidien › Notifications.</p>') : notifState() === "ask" ? '<button class="btn" data-act="notif-ask">Autoriser les notifications</button>' : '<p class="note">Notifications autorisées ✓</p>') + "</details></div>" :
       '<a class="btn" href="' + calendarUrl() + '" target="_blank" rel="noopener">Ajouter l\'alarme au calendrier</a>' +
-      '<p class="note">Un site ne peut pas t\'envoyer de notification quand il est fermé. L\'alarme du calendrier le fait à sa place, tous les jours.</p><p class="note"><b>1.</b> Touche le bouton ci-dessus.</p><p class="note"><b>2.</b> Dans Agenda, appuie sur <b>Enregistrer</b>.</p><p class="note"><b>3.</b> La sonnerie suit le réglage de ton Agenda.</p><p class="note">Si tu changes l\'heure ici, supprime l\'ancien rappel. Autre option : appli <b>Horloge</b> → nouvelle alarme à ' + hr + ' h, nommée « Maths ».</p></details></div>' +
+      '<p class="note">Un site ne peut pas t\'envoyer de notification quand il est fermé. L\'alarme du calendrier le fait à sa place, tous les jours.</p><p class="note"><b>1.</b> Touche le bouton ci-dessus.</p><p class="note"><b>2.</b> Dans Agenda, appuie sur <b>Enregistrer</b>.</p><p class="note"><b>3.</b> La sonnerie suit le réglage de ton Agenda.</p><p class="note">Si tu changes l\'heure ici, supprime l\'ancien rappel. Autre option : appli <b>Horloge</b> → nouvelle alarme à ' + hr + ' h, nommée « Maths ».</p></details></div>') +
       '<div class="card"><details data-key="save"' + (V.open.save ? " open" : "") + '><summary>Sauvegarde</summary><p class="note">' + cs + '</p><button class="btn ghost" data-act="backup">Afficher mon code de sauvegarde</button>' +
       (V.backupText ? '<textarea readonly id="bk" style="margin-top:10px" aria-label="Code de sauvegarde">' + esc(V.backupText) + '</textarea><p class="note">Copie ce texte et garde-le dans tes notes.</p>' : "") +
       '<details data-key="restore" style="margin-top:12px"' + (V.open.restore ? " open" : "") + '><summary>Restaurer depuis un code</summary><textarea id="rs" placeholder="Colle ton code ici (MQ1:...)" aria-label="Code à restaurer">' + esc(V.draft.rs || "") + '</textarea><button class="btn ghost" data-act="restore" style="margin-top:8px">Restaurer</button>' + (V.restoreMsg ? "<p class='note'>" + esc(V.restoreMsg) + "</p>" : "") + "</details></details></div>" +
@@ -1252,7 +1353,7 @@ MQ.run(function () {
     else if (k === "wait") info = "La prochaine nouvelle notion arrive demain (réglage : " + state.settings.newPerDay + " par jour).";
     else if (k === "locked") info = "Elle se débloque quand la notion d'avant est apprise.";
     else if (k === "relearn") { info = "Tu t'es trompé à la dernière révision. On la réapprend."; btns = '<button class="btn red" data-act="relearn" data-id="' + id + '">Réapprendre</button>'; }
-    else if (k === "due") { info = "À réviser aujourd'hui (étape " + E.STAGE_NAMES[Math.min(st.stage, 4)] + ")."; btns = '<button class="btn" data-act="review" data-id="' + id + '">Réviser maintenant</button>'; }
+    else if (k === "due") { info = "À réviser aujourd'hui (étape " + E.STAGE_NAMES[Math.min(st.stage, E.MAX_STAGE - 1)] + ")."; btns = '<button class="btn" data-act="review" data-id="' + id + '">Réviser maintenant</button>'; }
     else { info = (k === "master" ? "Maîtrisée. " : "") + "Prochaine révision : " + E.fmtDay(st.due) + "."; btns = '<button class="btn sec" data-act="practice" data-id="' + id + '">S\'entraîner sur cette notion</button>'; }
     if (st) btns += '<button class="btn ghost" data-act="view" data-id="' + id + '">Revoir le cours</button>';
     return '<div class="overlay" data-act="close-sheet"><div class="sheet" role="dialog" aria-modal="true" aria-label="' + esc(n.title) + '" data-stop="1"><h3>' + n.emoji + " " + R(esc(n.title)) + '</h3><p class="note">' + info + "</p>" + btns + '<button class="linkbtn" data-act="close-sheet" style="margin-top:6px">Fermer</button></div></div>';
@@ -1265,7 +1366,7 @@ MQ.run(function () {
   /* ---------- visite guidée (1er lancement) ---------- */
   var TOUR = [
     { ic: "play", t: "Bienvenue !", p: ["<b>1 notion de maths par jour</b>, en 5 à 10 minutes.", "Des cartes courtes, puis des exercices. Pas de stress."] },
-    { ic: "refresh", t: "Pour bien retenir", rows: [["book", "<b>1.</b> Tu lis un mini-cours."], ["check", "<b>2.</b> Tu fais quelques exercices."], ["cal", "<b>3.</b> L'appli te redemande la notion <b>3, 7, 14, 30 puis 90 jours</b> plus tard."], ["bulb", "Une erreur ? Pas grave : tu la revois tout de suite."]] },
+    { ic: "refresh", t: "Pour bien retenir", rows: [["book", "<b>1.</b> Tu lis un mini-cours."], ["check", "<b>2.</b> Tu fais quelques exercices."], ["cal", "<b>3.</b> L'appli te redemande la notion <b>1, 3, 7, 14, 30 puis 90 jours</b> plus tard."], ["bulb", "Une erreur ? Pas grave : tu la revois tout de suite."]] },
     { ic: "star", t: "Série, étoiles, jetons", rows: [["flame", "<b>Série</b> : les jours d'affilée où tu t'entraînes.", "var(--s-fire)"], ["star", "<b>Étoiles</b> : ta maîtrise de chaque notion.", "var(--s-star)"], ["token", "<b>Jetons</b> : tu en gagnes chaque jour et tu les dépenses dans la Boutique.", "var(--s-tok)"]] },
     { ic: "check", t: "Prêt ?", p: ["Sur l'écran <b>Maths</b>, appuie sur <b>Commencer</b> : ta première notion t'attend.", "Tu peux relire cette aide dans <b>Profil › Comment ça marche ?</b>"] }
   ];
@@ -1335,6 +1436,10 @@ MQ.run(function () {
       case "train-more": { var T0 = S && S.train; if (T0) beginTrain(T0.ids, T0.label, { done: T0.done + S.stats.right + S.stats.wrong, right: T0.right + S.stats.right }); break; }
       case "view": beginSession([{ kind: "view", id: id }]); break;
       case "home": closeSession(); break;
+      case "daily-go": askNotif(); startDaily(); break;
+      case "daily-later": try { localStorage.setItem(SNOOZE_KEY, String(Date.now() + SNOOZE_MS)); } catch (e) {} V.dialog = null; askNotif(); syncReminder(true); render(); break;
+      case "notif-ask": askNotif(); setTimeout(render, 1500); break;
+      case "notif-settings": try { bridge().openNotifSettings(); } catch (e) {} break;
       case "quit":
         if (S && S.step && (S.step.kind === "view" || S.step.kind === "contest-result")) { closeSession(); break; }
         if (S && S.step && S.step.kind === "contest") { V.dialog = { title: "Quitter le concours ?", text: "Si tu quittes maintenant, ce concours ne compte pas.", buttons: [{ label: "Continuer le concours", act: "dlg-cancel" }, { label: "Quitter", act: "dlg-quit", cls: "ghost" }] }; render(); break; }
@@ -1357,7 +1462,7 @@ MQ.run(function () {
       case "open-tour": V.tour = 0; render(); break;
       case "tour-next": V.tour = Math.min(TOUR.length - 1, V.tour + 1); render(); break;
       case "tour-back": V.tour = Math.max(0, V.tour - 1); render(); break;
-      case "tour-done": V.tour = null; if (!state.settings.tour) { state.settings.tour = 1; persist(); V.tab = "path"; } render(); window.scrollTo(0, 0); break;
+      case "tour-done": V.tour = null; if (!state.settings.tour) { state.settings.tour = 1; persist(); V.tab = "path"; } render(); window.scrollTo(0, 0); setTimeout(maybePromptDaily, 400); break;
       case "dlg-quit": closeSession(); break;
       case "lesson-next": {
         var st = S.step;
@@ -1413,7 +1518,7 @@ MQ.run(function () {
   });
   app.addEventListener("change", function (ev) {
     var t = ev.target;
-    if (t.getAttribute && t.getAttribute("data-change") === "hour") { state.settings.remindHour = +t.value; persist(); render(); }
+    if (t.getAttribute && t.getAttribute("data-change") === "hour") { state.settings.remindHour = +t.value; persist(); render(); syncReminder(true); }
     else if (t.id === "pname") { state.profile.name = E.cleanName(t.value); delete V.draft.pname; persist(); }
   });
   document.addEventListener("keydown", function (ev) {
@@ -1429,13 +1534,15 @@ MQ.run(function () {
     if (k) V.open[k] = ev.target.open;
   }, true);
   document.addEventListener("visibilitychange", function () {
-    if (document.hidden) { if (cloud.db && cloud.dirty) { if (cloud.timer) { clearTimeout(cloud.timer); cloud.timer = null; } sync(); } return; }
+    if (document.hidden) { syncReminder(); if (cloud.db && cloud.dirty) { if (cloud.timer) { clearTimeout(cloud.timer); cloud.timer = null; } sync(); } return; }
     if (cloud.db) sync(); else initCloud();
     if (!V.session) renderBg();
+    setTimeout(function () { syncReminder(); maybePromptDaily(); }, 350);
   });
 
   /* ---------- démarrage ---------- */
-  if (window.MQ) window.MQ.onchange = function () { if (!V.session && !V.dialog && V.tour === null && !typing()) render(); };
+  if (window.MQ) window.MQ.onchange = function () { if (!V.session && !V.dialog && V.tour === null && !typing()) render(); setTimeout(function () { syncReminder(); maybePromptDaily(); }, 350); };
+  window.addEventListener("mq-resume", function () { setTimeout(function () { syncReminder(true); maybePromptDaily(); }, 350); });   /* envoyé par l'APK au retour sur l'appli */
   if (String(location.hash).indexOf("test") >= 0 && String(location.hash).indexOf("notour") < 0) V.showTest = true;
   var local = loadLocal(); if (local) state = local;
   if (!state.settings.tour && !Object.keys(state.notions).length && String(location.hash).indexOf("notour") < 0) V.tour = 0; // 1er lancement : visite guidée
@@ -1526,7 +1633,8 @@ MQ.run(function () {
   try { var vv = window.visualViewport; if (vv) vv.addEventListener("resize", function () { document.documentElement.classList.toggle("zm", vv.scale > 1.02); }); } catch (e) {}   /* page zoomée : le doigt sert à la déplacer */
 
   initCloud();
-  if (!window.MQ || /debug/.test(String(location.hash))) window.__app = { get state() { return state; }, V: V, today: today, begin: beginSession, E: E, render: render, ficheHtml: ficheHtml, FICHES: FICHES, setToast: setToast };
+  setTimeout(function () { syncReminder(true); maybePromptDaily(); }, 700);                         /* ouverture de l'appli */
+  if (!window.MQ || /debug/.test(String(location.hash))) window.__app = { get state() { return state; }, V: V, today: today, begin: beginSession, E: E, render: render, ficheHtml: ficheHtml, FICHES: FICHES, setToast: setToast, dayGoal: dayGoal, reminderPlan: reminderPlan, maybePromptDaily: maybePromptDaily, syncReminder: syncReminder };
 })();
 
 });

@@ -6,11 +6,14 @@
 (function (root) {
   "use strict";
 
-  var GAPS = [3, 4, 7, 16, 60];     // écarts normaux entre deux passages
-  var CUM = [3, 7, 14, 30, 90];     // jours depuis l'apprentissage
+  /* Règle des passages (v3, 02/12/2026) : J+1, J+3, J+7, J+14, J+30, J+90 après l'apprentissage, puis tous les 90 jours.
+     Avant (v2) : J+3, J+7, J+14, J+30, J+90 → à la lecture d'un ancien état, chaque étape est décalée de 1 (les dates ne bougent pas). */
+  var GAPS = [1, 2, 4, 7, 16, 60];  // écarts normaux entre deux passages
+  var CUM = [1, 3, 7, 14, 30, 90];  // jours depuis l'apprentissage
   var REPEAT_GAP = 90;
-  var MAX_STAGE = 5;
-  var STAGE_NAMES = ["J+3", "J+7", "J+14", "J+30", "J+90"];
+  var MAX_STAGE = 6;
+  var STAGE_NAMES = ["J+1", "J+3", "J+7", "J+14", "J+30", "J+90"];
+  var STATE_V = 3;
   /* Jetons : +DAILY chaque jour de série, +WEEK_BONUS quand la série atteint un multiple de 7. */
   var DAILY = 10, WEEK_BONUS = 20, SHIELD_PRICE = 30, SHIELD_MAX = 2;
   var THEMES = ["night", "day", "auto"], ACCENTS = ["cyan", "magenta", "amber"];
@@ -28,7 +31,7 @@
 
   function newState() {
     return {
-      v: 2, epoch: 0, updatedAt: 0, xp: 0,
+      v: STATE_V, epoch: 0, updatedAt: 0, xp: 0,
       streak: { count: 0, last: null, best: 0 },
       newDay: null, newCount: 0, newBy: {},
       settings: { newPerDay: 1, remindHour: 21, theme: "night", accent: "cyan", tour: 0 },
@@ -106,6 +109,7 @@
     if (s.notions && typeof s.notions === "object") {
       Object.keys(s.notions).forEach(function (id) {
         var c = safeKey(id) ? cleanNotion(s.notions[id]) : null;
+        if (c && !(isNum(s.v) && s.v >= 3) && c.status === "learned") c.stage = Math.min(c.stage + 1, MAX_STAGE);   /* ancien calendrier sans J+1 */
         if (c) d.notions[id] = c;
       });
     }
@@ -351,7 +355,7 @@
   /* Étoiles d'une notion : 0 si à réapprendre, 1 dès qu'elle est apprise, 2 après J+3, 3 après J+14. */
   function starsOf(n) {
     if (!n || n.status !== "learned") return 0;
-    return n.stage >= 3 ? 3 : (n.stage >= 1 ? 2 : 1);
+    return n.stage >= 4 ? 3 : (n.stage >= 2 ? 2 : 1);   /* J+1 seul ne donne pas d'étoile en plus */
   }
   function totalStars(state, notions) {
     var t = 0;

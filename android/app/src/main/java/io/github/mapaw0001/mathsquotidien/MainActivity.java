@@ -1,11 +1,14 @@
 package io.github.mapaw0001.mathsquotidien;
 
+import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -59,6 +62,7 @@ public class MainActivity extends Activity {
             + "connect-src 'self' https://api.github.com https://mapaw0001.github.io; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'";
 
     private WebView web;
+    private static final int REQ_NOTIF = 7;
     /** Dernier couple clé + jeton donné à la page (évite de recharger deux fois le même lien : intent puis presse-papiers). */
     private String lastPair = "";
 
@@ -79,6 +83,7 @@ public class MainActivity extends Activity {
         s.setBuiltInZoomControls(false);
         s.setUserAgentString(s.getUserAgentString() + " MQApp/1");
 
+        Reminder.createChannel(this);
         web.addJavascriptInterface(new Bridge(), "AndroidMQ");
         web.setWebViewClient(new Client());
         String first = urlFor(getIntent());
@@ -188,11 +193,37 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        if (web != null) web.onResume();
+        Reminder.foreground = true;
+        if (web != null) {
+            web.onResume();
+            tellPage();
+        }
+    }
+
+    /** Retour sur l'appli (ou réponse à la demande de notifications) : la page refait le point sur la séance du jour. */
+    private void tellPage() {
+        if (web != null) web.evaluateJavascript("window.dispatchEvent(new Event('mq-resume'))", null);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_NOTIF) tellPage();
+    }
+
+    /** « granted » (autorisées), « ask » (on peut encore demander), « denied » (bloquées : seulement via les Réglages). */
+    private String notifStateNow() {
+        if (Reminder.canNotify(this)) return "granted";
+        if (Build.VERSION.SDK_INT < 33) return "denied";                       // coupées à la main dans les Réglages
+        if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED) return "denied";
+        SharedPreferences p = getSharedPreferences(Reminder.PREFS, MODE_PRIVATE);
+        if (!p.getBoolean("asked", false)) return "ask";
+        return shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS) ? "ask" : "denied";
     }
 
     @Override
     protected void onPause() {
+        Reminder.foreground = false;
         if (web != null) web.onPause();
         super.onPause();
     }
@@ -285,8 +316,73 @@ public class MainActivity extends Activity {
         }
     }
 
-    /** Seul pont vers la page : lancer le téléchargement de la nouvelle appli (adresse fixée ci-dessus). */
+    /** Pont vers la page : télécharger la nouvelle appli (adresse fixée ci-dessus) et gérer le rappel du soir. */
     public class Bridge {
+        /**
+         * Programme LE rappel (remplace le précédent). at = moment en millisecondes, hour = heure du profil (0 à 23) pour les jours
+         * suivants, text = phrase affichée. Tout est revérifié côté Java (moment dans les 8 jours, texte nettoyé et court).
+         */
+        @JavascriptInterface
+        public void setReminder(String at, String hour, String text) {
+            long t;
+            int h;
+            try {
+                t = Long.parseLong(at == null ? "" : at.trim());
+                h = Integer.parseInt(hour == null ? "" : hour.trim());
+            } catch (NumberFormatException e) {
+                return;
+            }
+            Context c = getApplicationContext();
+            Reminder.clearShown(c);                                                    // l'appli est ouverte : l'ancien rappel affiché disparaît
+            Reminder.schedule(c, t, h, text);
+        }
+
+        /** Séance du jour faite : plus de rappel. */
+        @JavascriptInterface
+        public void cancelReminder() {
+            Reminder.cancel(getApplicationContext());
+        }
+
+        @JavascriptInterface
+        public String notifState() {
+            return notifStateNow();
+        }
+
+        /** Notifications bloquées : ouvre la page des réglages de notifications de l'appli (rien d'autre). */
+        @JavascriptInterface
+        public void openNotifSettings() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        Intent i;
+                        if (Build.VERSION.SDK_INT >= 26) {
+                            i = new Intent(android.provider.Settings.ACTION_APP_NOTIFICATION_SETTINGS);
+                            i.putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, getPackageName());
+                        } else {
+                            i = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName()));
+                        }
+                        startActivity(i);
+                    } catch (ActivityNotFoundException e) {
+                        // pas de page de réglages : rien à faire
+                    }
+                }
+            });
+        }
+
+        /** Android 13+ : affiche la demande d'autorisation (une seule fois tant que l'utilisateur ne refuse pas). */
+        @JavascriptInterface
+        public void askNotif() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    if (Build.VERSION.SDK_INT < 33 || !"ask".equals(notifStateNow())) return;
+                    getSharedPreferences(Reminder.PREFS, MODE_PRIVATE).edit().putBoolean("asked", true).apply();
+                    requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF);
+                }
+            });
+        }
+
         @JavascriptInterface
         public void downloadApp() {
             runOnUiThread(new Runnable() {

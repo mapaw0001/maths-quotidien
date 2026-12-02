@@ -1,10 +1,13 @@
 {
-  "version": "6.6",
-  "build": "8405c8dd60",
+  "version": "6.7",
+  "build": "b12dae8fc2",
   "date": "02/12/2026",
   "min": "6.0",
-  "content": "e412891effe3",
+  "content": "596e645638d6",
   "notes": [
+    "Nouveau : ta séance du jour s'affiche dès que tu ouvres l'appli (révisions + 1 nouvelle leçon). « Plus tard » : elle revient dans 30 minutes.",
+    "Révisions plus rapprochées : J+1, J+3, J+7, J+14, J+30, J+90 (ce que tu avais déjà appris passe à l'étape suivante).",
+    "Appli Android : si ta séance n'est pas faite, ton téléphone sonne le soir (21 h, réglable dans Profil). Séance finie = pas de rappel. Android te demande une fois l'autorisation des notifications.",
     "Sécurité : ton pseudo n'accepte plus que du texte (lettres, chiffres, espaces, tiret, point, apostrophe). Le reste est retiré tout de suite.",
     "Nouveau : « Entraînement libre » dans chaque matière. Des séries de 10 exercices sur ce que tu as appris, autant que tu veux (« Encore 10 »). Ton calendrier de révisions ne change pas.",
     "Nouveau : le Cours n°2 de maths a 2 nouveaux chapitres (16 notions de plus).",
