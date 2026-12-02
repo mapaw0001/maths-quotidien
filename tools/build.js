@@ -7,7 +7,7 @@ const fs = require("fs"), path = require("path"), crypto = require("crypto");
 const SRC = process.env.SRC;                                         // dossier avec index.html, engine.js, lib.js, bloc*.js, meta.js
 const OUT = process.env.OUT || path.resolve("maths-pages");
 if (!SRC) { console.error("SRC manquant (dossier des sources de l'appli)"); process.exit(1); }
-const VERSION = process.env.VERSION || "6.5";
+const VERSION = process.env.VERSION || "6.6";
 const DATE = process.env.BUILD_DATE || "02/12/2026";
 const COURSES_OUT = process.env.COURSES_OUT || path.join(path.dirname(path.resolve(OUT)), "maths-cours");
 const COURSES_REPO = process.env.COURSES_REPO || "mapaw0001/maths-quotidien-cours", COURSES_PATH = process.env.COURSES_PATH || "content.enc.json", COURSES_REF = process.env.COURSES_REF || "main";
@@ -108,6 +108,7 @@ wr("manifest.webmanifest", JSON.stringify({
   icons: [{ src: "icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" }, { src: "icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" }, { src: "icons/maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }]
 }, null, 2));
 const NOTES = (process.env.NOTES ? JSON.parse(process.env.NOTES) : [
+  "Sécurité : ton pseudo n'accepte plus que du texte (lettres, chiffres, espaces, tiret, point, apostrophe). Le reste est retiré tout de suite.",
   "Nouveau : « Entraînement libre » dans chaque matière. Des séries de 10 exercices sur ce que tu as appris, autant que tu veux (« Encore 10 »). Ton calendrier de révisions ne change pas.",
   "Nouveau : le Cours n°2 de maths a 2 nouveaux chapitres (16 notions de plus).",
   "Glisse le doigt à gauche ou à droite pour passer d'un onglet à l'autre (la page suit ton doigt). La barre du bas marche toujours.",

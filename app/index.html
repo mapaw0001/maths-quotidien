@@ -509,7 +509,7 @@ MQ.run(function () {
   /* ---------- utilitaires ---------- */
   function today() { return E.dayIndex() + (V.dev || 0); }
   function byId(id) { for (var i = 0; i < NOTIONS.length; i++) if (NOTIONS[i].id === id) return NOTIONS[i]; return null; }
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
   function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
   function plural(n, s, p) { return n + " " + (n > 1 ? p : s); }
@@ -866,7 +866,7 @@ MQ.run(function () {
   function nameHtml() {
     var nm = state.profile.name || "";
     if (nm && !V.editName) return '<button type="button" class="name locked" data-act="edit-name" aria-label="Pseudo : ' + esc(nm) + '. Appuie pour le modifier"><span>' + esc(nm) + "</span>" + ic("lock", 20) + "</button>";
-    return '<div class="namebox"><input class="name" id="pname" maxlength="20" placeholder="Ton pseudo" aria-label="Ton pseudo" enterkeyhint="done" value="' + esc(V.draft.pname !== undefined ? V.draft.pname : nm) + '" autocomplete="off"><span class="nic" aria-hidden="true">' + ic("unlock", 20) + "</span></div>";
+    return '<div class="namebox"><input class="name" id="pname" placeholder="Ton pseudo" aria-label="Ton pseudo : lettres, chiffres, espaces, tiret, point, apostrophe" spellcheck="false" enterkeyhint="done" value="' + esc(V.draft.pname !== undefined ? V.draft.pname : nm) + '" autocomplete="off"><span class="nic" aria-hidden="true">' + ic("unlock", 20) + "</span></div>";
   }
   function refreshName() { var w = document.getElementById("namewrap"); if (w) w.innerHTML = nameHtml(); }
   function topbar() {
@@ -1395,7 +1395,11 @@ MQ.run(function () {
     }
   });
   app.addEventListener("input", function (ev) {
-    if (ev.target.id === "pname") V.draft.pname = ev.target.value;
+    if (ev.target.id === "pname") {                                          /* pseudo : on retire tout de suite ce qui n'est pas du texte */
+      var raw = ev.target.value, okv = E.cleanNameLive(raw);
+      if (okv !== raw) { var pos = Math.max(0, (ev.target.selectionStart || okv.length) - (Array.from(raw).length - Array.from(okv).length)); ev.target.value = okv; try { ev.target.setSelectionRange(pos, pos); } catch (e2) {} if (E.nameHasBad(raw)) setToast("Pseudo : seulement des lettres, des chiffres, des espaces et - _ . '"); }
+      V.draft.pname = okv;
+    }
     if (ev.target.id === "rs") V.draft.rs = ev.target.value;
     if (ev.target.id === "numin" && V.session && V.session.step && V.session.step.cur) {
       V.session.step.cur.input = ev.target.value;
@@ -1404,13 +1408,13 @@ MQ.run(function () {
   });
   app.addEventListener("focusout", function (ev) {                    /* on quitte le champ pseudo : il est enregistré et se verrouille */
     var t = ev.target; if (!t || t.id !== "pname" || !app.contains(t)) return;
-    state.profile.name = String(t.value).trim().slice(0, 20); delete V.draft.pname; persist();
+    state.profile.name = E.cleanName(t.value); delete V.draft.pname; persist();
     V.editName = false; refreshName();
   });
   app.addEventListener("change", function (ev) {
     var t = ev.target;
     if (t.getAttribute && t.getAttribute("data-change") === "hour") { state.settings.remindHour = +t.value; persist(); render(); }
-    else if (t.id === "pname") { state.profile.name = String(t.value).trim().slice(0, 20); delete V.draft.pname; persist(); }
+    else if (t.id === "pname") { state.profile.name = E.cleanName(t.value); delete V.draft.pname; persist(); }
   });
   document.addEventListener("keydown", function (ev) {
     if (ev.key !== "Escape") return;

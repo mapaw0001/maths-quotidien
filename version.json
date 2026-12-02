@@ -1,10 +1,11 @@
 {
-  "version": "6.5",
-  "build": "677707332b",
+  "version": "6.6",
+  "build": "8405c8dd60",
   "date": "02/12/2026",
   "min": "6.0",
   "content": "e412891effe3",
   "notes": [
+    "Sécurité : ton pseudo n'accepte plus que du texte (lettres, chiffres, espaces, tiret, point, apostrophe). Le reste est retiré tout de suite.",
     "Nouveau : « Entraînement libre » dans chaque matière. Des séries de 10 exercices sur ce que tu as appris, autant que tu veux (« Encore 10 »). Ton calendrier de révisions ne change pas.",
     "Nouveau : le Cours n°2 de maths a 2 nouveaux chapitres (16 notions de plus).",
     "Glisse le doigt à gauche ou à droite pour passer d'un onglet à l'autre (la page suit ton doigt). La barre du bas marche toujours.",

@@ -54,6 +54,20 @@
     };
   }
 
+  /* Pseudo : SEULEMENT du texte. Lettres (accents compris), chiffres, espace et - _ . '
+     Tout le reste est retiré (< > " & / = ; ( ) { } ` \ … et les caractères invisibles), 20 caractères au plus. */
+  var NAME_BAD = (function () { try { return new RegExp("[^\\p{L}\\p{N} _.'-]", "gu"); } catch (e) { return /[^A-Za-z0-9\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u024F _.'-]/g; } })();
+  function cleanNameLive(v) {                                                   /* pendant la frappe : on garde l'espace de fin */
+    v = String(v == null ? "" : v);
+    if (v.normalize) v = v.normalize("NFC");
+    v = v.replace(/\s/g, " ").replace(NAME_BAD, "").replace(/ {2,}/g, " ").replace(/^[ ._'-]+/, "");
+    return Array.from(v).slice(0, 20).join("");
+  }
+  function nameHasBad(v) { v = String(v == null ? "" : v); if (v.normalize) v = v.normalize("NFC"); NAME_BAD.lastIndex = 0; var r = NAME_BAD.test(v.replace(/\s/g, " ")); NAME_BAD.lastIndex = 0; return r; }
+  function cleanName(v) { return cleanNameLive(v).replace(/[ ._'-]+$/, function (m) { return m.replace(/ /g, ""); }).trim(); }
+  /* clés acceptées dans les données importées (identifiants de notions, d'achats…) : jamais « __proto__ » & co */
+  function safeKey(k) { return typeof k === "string" && /^[A-Za-z0-9:_\/.\-]{1,80}$/.test(k) && !/^(__proto__|constructor|prototype)$/.test(k); }
+
   /* Remet un état (venant du téléphone, du compte ou d'un code) au bon format. Ne plante jamais. */
   function normalizeState(s) {
     var d = newState();
@@ -68,7 +82,7 @@
     d.newDay = isNum(s.newDay) ? s.newDay : null;
     d.newCount = isNum(s.newCount) ? s.newCount : 0;
     d.newBy = {};
-    if (s.newBy && typeof s.newBy === "object") Object.keys(s.newBy).forEach(function (k) { if (isNum(s.newBy[k]) && s.newBy[k] > 0) d.newBy[k] = Math.floor(s.newBy[k]); });
+    if (s.newBy && typeof s.newBy === "object") Object.keys(s.newBy).forEach(function (k) { if (safeKey(k) && isNum(s.newBy[k]) && s.newBy[k] > 0) d.newBy[k] = Math.floor(s.newBy[k]); });
     if (s.settings && typeof s.settings === "object") {
       var npd = s.settings.newPerDay;
       d.settings.newPerDay = (isNum(npd) && npd >= 1 && npd <= 3) ? Math.floor(npd) : 1;
@@ -81,9 +95,9 @@
     if (s.tok && typeof s.tok === "object") {
       var nn = function (x) { return isNum(x) && x > 0 ? Math.floor(x) : 0; };
       d.tok.earned = nn(s.tok.earned); d.tok.shBought = nn(s.tok.shBought); d.tok.shUsed = Math.min(nn(s.tok.shUsed), d.tok.shBought);
-      if (s.tok.buys && typeof s.tok.buys === "object") Object.keys(s.tok.buys).forEach(function (k) { if (isNum(s.tok.buys[k]) && s.tok.buys[k] >= 0) d.tok.buys[k] = Math.floor(s.tok.buys[k]); });
+      if (s.tok.buys && typeof s.tok.buys === "object") Object.keys(s.tok.buys).forEach(function (k) { if (safeKey(k) && isNum(s.tok.buys[k]) && s.tok.buys[k] >= 0) d.tok.buys[k] = Math.floor(s.tok.buys[k]); });
     }
-    if (s.profile && typeof s.profile === "object" && typeof s.profile.name === "string") d.profile.name = s.profile.name.slice(0, 20);
+    if (s.profile && typeof s.profile === "object" && typeof s.profile.name === "string") d.profile.name = cleanName(s.profile.name);
     if (s.train && typeof s.train === "object") {
       d.train.day = isNum(s.train.day) ? Math.floor(s.train.day) : null;
       d.train.n = isNum(s.train.n) && s.train.n > 0 ? Math.min(Math.floor(s.train.n), 1e6) : 0;
@@ -91,12 +105,12 @@
     }
     if (s.notions && typeof s.notions === "object") {
       Object.keys(s.notions).forEach(function (id) {
-        var c = cleanNotion(s.notions[id]);
+        var c = safeKey(id) ? cleanNotion(s.notions[id]) : null;
         if (c) d.notions[id] = c;
       });
     }
     if (s.seen && typeof s.seen === "object") {
-      Object.keys(s.seen).forEach(function (k) { if (isNum(s.seen[k]) && s.seen[k] > 0) d.seen[k] = s.seen[k]; });
+      Object.keys(s.seen).forEach(function (k) { if (safeKey(k) && isNum(s.seen[k]) && s.seen[k] > 0) d.seen[k] = s.seen[k]; });
     }
     d.contest = {};
     if (s.contest && typeof s.contest === "object") {
@@ -475,7 +489,7 @@
     spent: spent, tokensNow: tokensNow, shieldsAvail: shieldsAvail, owns: owns, buy: buy, buyShield: buyShield,
     starsOf: starsOf, totalStars: totalStars,
     CONTEST_N: CONTEST_N, contestQuestions: contestQuestions, contestPoints: contestPoints, contestScore: contestScore, contestSave: contestSave, contestTotal: contestTotal,
-    pickExercises: pickExercises, pickTrain: pickTrain, checkNum: checkNum, parseNum: parseNum, isNumericInput: isNumericInput,
+    pickExercises: pickExercises, pickTrain: pickTrain, cleanName: cleanName, cleanNameLive: cleanNameLive, nameHasBad: nameHasBad, checkNum: checkNum, parseNum: parseNum, isNumericInput: isNumericInput,
     expectsNumber: expectsNumber, normAns: normAns,
     encodeBackup: encodeBackup, decodeBackup: decodeBackup
   };
