@@ -365,6 +365,9 @@ html[data-theme="day"] .seg button.on{background:var(--surf)}
 .mat .mg{display:inline-grid;column-gap:14px;row-gap:3px;justify-items:center;align-items:center}
 .mat .mg>span{font-variant-numeric:tabular-nums;min-width:1.1em;text-align:center;white-space:nowrap}
 .mat .mg>span.hl{background:rgba(255,200,0,.35);border-radius:5px;font-weight:700;padding:0 3px}
+.mat.det{border-radius:0;padding:2px 8px}
+.mat .mg>span.bl{border-left:2px solid currentColor;padding-left:9px;margin-left:-5px}
+.mat .mg>span.hr{font-weight:700;color:var(--acc-text,inherit)}
 /* ===== Glisser entre les onglets (comme Insta) : le contenu suit le doigt, la page voisine arrive à côté ===== */
 .pager{flex:1;display:flex;flex-direction:column;position:relative;overflow-x:clip;touch-action:pan-y pinch-zoom}
 html.zm .pager{touch-action:auto}
@@ -445,6 +448,7 @@ MQ.run(function () {
     cal: '<path d="M5 6h14v14H5z"/><path d="M5 10h14M9 4v4M15 4v4"/>',
     shield: '<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/>',
     doc: '<path d="M7 3h8l4 4v14H7z"/><path d="M15 3v4h4M10 12h6M10 16h6"/>',
+    target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/>',
     bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
     palette: '<path d="M12 3a9 9 0 1 0 0 18c1.2 0 2-.9 2-2 0-1.6 1-2 2-2h2a3 3 0 0 0 3-3c0-5.5-4-11-9-11z"/><circle cx="8" cy="11" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16" cy="11" r="1"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
@@ -623,6 +627,25 @@ MQ.run(function () {
     V.session = { queue: queue, qi: 0, step: null, stats: { right: 0, wrong: 0, xp: 0, tok: 0, reviews: 0, learned: [], failed: [] } };
     enterStep();
   }
+  /* ---------- entraînement libre : autant d'exercices qu'on veut, sans effet sur le calendrier ni les jetons ---------- */
+  var TRAIN_N = 10, ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
+  function trainCount() { return state.train.day === today() ? state.train.n : 0; }
+  function trainScopes(s) {                                                  /* ce qu'on peut travailler : tout ce qui est appris, ou un chapitre */
+    var list = listOf(s), seen = function (id) { return !!state.notions[id]; }, all = list.filter(function (n) { return seen(n.id); }).map(function (n) { return n.id; });
+    var out = all.length ? [{ label: "Tout ce que j'ai appris", ids: all }] : [];
+    var chs = chaptersOf(list);
+    if (chs.length > 1) chs.forEach(function (c, i) {
+      var ids = c.ids.filter(seen); if (!ids.length) return;
+      out.push({ label: ROMAN[i] + " · " + (c.title || "Chapitre " + (i + 1)), ids: ids });
+    });
+    return out;
+  }
+  function beginTrain(ids, label, prev) {
+    var picked = E.pickTrain(ids.map(byId), state, TRAIN_N);
+    if (!picked.length) return;
+    beginSession(picked.map(function (id) { return { kind: "review", id: id, practice: true }; }));
+    V.session.train = { ids: ids, label: label || "", done: (prev && prev.done) || 0, right: (prev && prev.right) || 0 };
+  }
   function startToday(s) {
     var plan = planFor(s || "maths", today()), q = [];
     plan.reviews.forEach(function (id) { q.push({ kind: "review", id: id }); });
@@ -696,6 +719,7 @@ MQ.run(function () {
     }
     E.markSeen(state, st.id, ex.id);
     var practice = st.kind === "review" && st.practice;
+    if (practice) { var td = today(); if (state.train.day !== td) { state.train.day = td; state.train.n = 0; } state.train.n++; state.train.total++; }
     if (ok) { S.stats.right++; if (!practice) { state.xp += 10; S.stats.xp += 10; } } else { S.stats.wrong++; }
     if (st.kind === "review" && !practice) {
       E.review(state, st.id, ok, today());
@@ -807,8 +831,18 @@ MQ.run(function () {
     if (best <= t) return "Il reste des révisions à faire aujourd'hui ou demain.";
     return "Prochaine révision : <b>" + E.fmtDay(best) + "</b>.";
   }
+  function renderTrainResult() {
+    var S = V.session, s = S.stats, T = S.train, done = T.done + s.right + s.wrong, right = T.right + s.right;
+    return '<div class="screen"><div class="main center"><div class="big" style="color:var(--acc);border-color:var(--acc)">' + ic("target", 40) + '</div><h2>' + plural(s.right + s.wrong, "exercice fait", "exercices faits") + ' !</h2>' +
+      (T.label ? '<p style="color:var(--text2)">' + esc(T.label) + "</p>" : "") +
+      '<div class="card" style="text-align:left"><div class="stat"><span>Bonnes réponses</span><b style="white-space:nowrap">' + s.right + " / " + (s.right + s.wrong) + '</b></div><div class="stat"><span>Tout cet entraînement</span><b style="white-space:nowrap">' + right + " / " + done + '</b></div><div class="stat"><span>Aujourd\'hui</span><b style="white-space:nowrap">' + plural(trainCount(), "exercice", "exercices") + "</b></div>" +
+      (s.tok ? '<div class="stat"><span>Jetons (série du jour)</span><b style="color:var(--c-mag);white-space:nowrap">+' + s.tok + "</b></div>" : "") + "</div>" +
+      '<p class="note">L\'entraînement compte pour ta <b>série du jour</b>, mais il ne change pas ton calendrier de révisions.</p></div>' +
+      '<div class="bottom"><button class="btn" data-act="train-more">Encore ' + TRAIN_N + ' exercices</button><button class="btn ghost" data-act="home">J\'arrête là</button></div></div>';
+  }
   function renderResult() {
     var S = V.session, s = S.stats, t = today();
+    if (S.train) return renderTrainResult();
     var learned = s.learned.map(function (id) { var n = byId(id); return n ? n.emoji + " " + R(esc(n.title)) : ""; }).join("<br>");
     return '<div class="screen"><div class="main center"><div class="big" style="color:var(--s-gold);border-color:var(--s-gold)">' + ic("trophy", 40) + '</div><h2>Séance terminée !</h2>' +
       '<div class="card" style="text-align:left"><div class="stat"><span>Bonnes réponses</span><b>' + s.right + '</b></div><div class="stat"><span>Erreurs</span><b>' + s.wrong + '</b></div><div class="stat"><span>Jetons gagnés</span><b style="color:var(--c-mag)">+' + s.tok + '</b></div><div class="stat"><span>Série</span><b>' + plural(streakNow(), "jour", "jours") + "</b></div></div>" +
@@ -946,6 +980,7 @@ MQ.run(function () {
       '<div style="display:flex;justify-content:space-between;font-size:13px;color:var(--dim);margin:6px 0"><span>' + learned + " notion" + (learned > 1 ? "s apprises" : " apprise") + " sur " + list.length + '</span><span class="mono">' + pct + ' %</span></div><div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div></div>';
     h += renderToday(plan, s);
     h += '<button class="linkrow" data-act="open-plan">' + ic("cal", 22) + "<span>Planning des révisions</span>" + ic("arrow", 18) + "</button>";
+    h += '<button class="linkrow" data-act="open-train" data-s="' + s + '">' + ic("target", 22) + "<span>Entraînement libre <small style=\"display:block;color:var(--dim);font-weight:500\">Autant d'exercices que tu veux</small></span>" + ic("arrow", 18) + "</button>";
     h += (M.kick ? '<div class="kick dim" style="margin:20px 0 0">' + esc(M.kick) + "</div>" : '<div style="margin-top:20px"></div>') +
       '<div class="legend"><span class="n">' + ic("play", 14) + 'À apprendre</span><span class="d">' + ic("refresh", 14) + 'À réviser</span><span class="o">' + ic("check", 14) + 'Apprise</span><span class="k">' + ic("lock", 14) + 'Verrouillée</span></div>' +
       '<p class="note" style="margin:4px 0 0">Touche un rond pour ouvrir la notion.</p>' + pathHtml(plan, t, list);
@@ -1201,7 +1236,16 @@ MQ.run(function () {
     var av = accVars(effTheme());
     return ' style="' + Object.keys(av).map(function (k) { return k + ":" + av[k]; }).join(";") + '"';
   }
+  function renderTrainSheet(sj) {
+    var sc = trainScopes(sj), body;
+    if (!sc.length) body = '<p class="note">Apprends d\'abord une notion : l\'entraînement porte sur ce que tu as déjà vu.</p>';
+    else body = '<p class="note">Des séries de ' + TRAIN_N + ' exercices, <b>autant que tu veux</b>. Ça ne change pas ton calendrier de révisions.</p>' +
+      (trainCount() ? '<p class="note">Aujourd\'hui : <b>' + plural(trainCount(), "exercice", "exercices") + "</b> d'entraînement.</p>" : "") +
+      sc.map(function (c, i) { return '<button class="btn' + (i ? " sec" : "") + '" data-act="train-go" data-s="' + sj + '" data-i="' + i + '">' + esc(c.label) + " <span style=\"display:block;opacity:.8;font-weight:500;font-size:13px\">" + plural(c.ids.length, "notion", "notions") + "</span></button>"; }).join("");
+    return '<div class="overlay" data-act="close-sheet"><div class="sheet" role="dialog" aria-modal="true" aria-label="Entraînement libre" data-stop="1"><h3>' + ic("target", 22) + " Entraînement libre</h3>" + body + '<button class="linkbtn" data-act="close-sheet" style="margin-top:6px">Fermer</button></div></div>';
+  }
   function renderSheet() {
+    if (String(V.sheet).indexOf("train:") === 0) return renderTrainSheet(V.sheet.slice(6));
     var id = V.sheet, n = byId(id); if (!n) return "";
     var t = today(), plan = planFor(subjOf(n), t), k = nodeKind(n, plan, t), st = state.notions[id], info, btns = "";
     if (k === "new") { info = "Nouvelle notion, prête à apprendre."; btns = '<button class="btn" data-act="learn" data-id="' + id + '">Apprendre</button>'; }
@@ -1209,7 +1253,7 @@ MQ.run(function () {
     else if (k === "locked") info = "Elle se débloque quand la notion d'avant est apprise.";
     else if (k === "relearn") { info = "Tu t'es trompé à la dernière révision. On la réapprend."; btns = '<button class="btn red" data-act="relearn" data-id="' + id + '">Réapprendre</button>'; }
     else if (k === "due") { info = "À réviser aujourd'hui (étape " + E.STAGE_NAMES[Math.min(st.stage, 4)] + ")."; btns = '<button class="btn" data-act="review" data-id="' + id + '">Réviser maintenant</button>'; }
-    else { info = (k === "master" ? "Maîtrisée. " : "") + "Prochaine révision : " + E.fmtDay(st.due) + "."; btns = '<button class="btn sec" data-act="practice" data-id="' + id + '">S\'entraîner (sans effet sur le calendrier)</button>'; }
+    else { info = (k === "master" ? "Maîtrisée. " : "") + "Prochaine révision : " + E.fmtDay(st.due) + "."; btns = '<button class="btn sec" data-act="practice" data-id="' + id + '">S\'entraîner sur cette notion</button>'; }
     if (st) btns += '<button class="btn ghost" data-act="view" data-id="' + id + '">Revoir le cours</button>';
     return '<div class="overlay" data-act="close-sheet"><div class="sheet" role="dialog" aria-modal="true" aria-label="' + esc(n.title) + '" data-stop="1"><h3>' + n.emoji + " " + R(esc(n.title)) + '</h3><p class="note">' + info + "</p>" + btns + '<button class="linkbtn" data-act="close-sheet" style="margin-top:6px">Fermer</button></div></div>';
   }
@@ -1259,7 +1303,7 @@ MQ.run(function () {
     var a = el.getAttribute("data-act"), id = el.getAttribute("data-id"), S = V.session;
     if (a !== "edit-name") V.editName = false;
     if (/^(tab|chap|open-plan|open-fiche|sub-back|node|learn|relearn|review|practice|view|home|start-today|contest|contest-go|contest-retry)$/.test(a) && V.toast) { V.toast = null; if (V.toastT) clearTimeout(V.toastT); }
-    if ((a === "lesson-next" || a === "continue" || a === "understood" || a === "series-again" || a === "relesson" || a === "lesson-back" || a === "check" || a === "home" || a === "quit" || a === "buy-do") && tooFast()) return;
+    if ((a === "train-more" || a === "train-go" || a === "lesson-next" || a === "continue" || a === "understood" || a === "series-again" || a === "relesson" || a === "lesson-back" || a === "check" || a === "home" || a === "quit" || a === "buy-do") && tooFast()) return;
     switch (a) {
       case "neg": {
         var cu = S && S.step && S.step.cur; if (!cu || cu.checked) break;
@@ -1285,7 +1329,10 @@ MQ.run(function () {
       case "learn": beginSession([{ kind: "learn", id: id, relearn: false }]); break;
       case "relearn": beginSession([{ kind: "learn", id: id, relearn: true }]); break;
       case "review": beginSession([{ kind: "review", id: id }]); break;
-      case "practice": beginSession([{ kind: "review", id: id, practice: true }]); break;
+      case "practice": { var pn = byId(id); beginTrain([id], pn ? pn.title : ""); break; }
+      case "open-train": V.sheet = "train:" + el.getAttribute("data-s"); render(); break;
+      case "train-go": { var sc = trainScopes(el.getAttribute("data-s"))[+el.getAttribute("data-i")]; if (sc) beginTrain(sc.ids, sc.label); break; }
+      case "train-more": { var T0 = S && S.train; if (T0) beginTrain(T0.ids, T0.label, { done: T0.done + S.stats.right + S.stats.wrong, right: T0.right + S.stats.right }); break; }
       case "view": beginSession([{ kind: "view", id: id }]); break;
       case "home": closeSession(); break;
       case "quit":

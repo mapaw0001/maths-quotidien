@@ -34,7 +34,8 @@
       settings: { newPerDay: 1, remindHour: 21, theme: "night", accent: "cyan", tour: 0 },
       tok: { earned: 0, buys: {}, shBought: 0, shUsed: 0 },
       profile: { name: "" },
-      notions: {}, seen: {}, contest: {}
+      notions: {}, seen: {}, contest: {},
+      train: { day: null, n: 0, total: 0 }      /* entraînement libre : exercices faits aujourd'hui et depuis le début */
     };
   }
 
@@ -83,6 +84,11 @@
       if (s.tok.buys && typeof s.tok.buys === "object") Object.keys(s.tok.buys).forEach(function (k) { if (isNum(s.tok.buys[k]) && s.tok.buys[k] >= 0) d.tok.buys[k] = Math.floor(s.tok.buys[k]); });
     }
     if (s.profile && typeof s.profile === "object" && typeof s.profile.name === "string") d.profile.name = s.profile.name.slice(0, 20);
+    if (s.train && typeof s.train === "object") {
+      d.train.day = isNum(s.train.day) ? Math.floor(s.train.day) : null;
+      d.train.n = isNum(s.train.n) && s.train.n > 0 ? Math.min(Math.floor(s.train.n), 1e6) : 0;
+      d.train.total = isNum(s.train.total) && s.train.total > 0 ? Math.min(Math.floor(s.train.total), 1e9) : 0;
+    }
     if (s.notions && typeof s.notions === "object") {
       Object.keys(s.notions).forEach(function (id) {
         var c = cleanNotion(s.notions[id]);
@@ -112,6 +118,8 @@
     out.epoch = a.epoch;
     out.updatedAt = Math.max(a.updatedAt, b.updatedAt);
     out.xp = Math.max(a.xp, b.xp);
+    var ta = a.train, tb = b.train, da = ta.day === null ? -Infinity : ta.day, db = tb.day === null ? -Infinity : tb.day;
+    out.train = { day: da >= db ? ta.day : tb.day, n: da > db ? ta.n : (db > da ? tb.n : Math.max(ta.n, tb.n)), total: Math.max(ta.total, tb.total) };
     out.settings = JSON.parse(JSON.stringify((a.updatedAt >= b.updatedAt ? a : b).settings));
     out.settings.tour = (a.settings.tour || b.settings.tour) ? 1 : 0;
     var la = a.streak.last === null ? -Infinity : a.streak.last, lb = b.streak.last === null ? -Infinity : b.streak.last;
@@ -337,6 +345,27 @@
     return t;
   }
 
+  /* Entraînement libre : choisit n notions parmi ids (avec répétition si besoin).
+     Priorité aux notions dont les exercices ont été le moins vus ; jamais deux fois la même d'affilée quand c'est possible. */
+  function pickTrain(notions, state, n, rng) {
+    rng = rng || Math.random;
+    var list = notions.filter(function (x) { return x && x.exercises && x.exercises.length; });
+    if (!list.length) return [];
+    var load = {};
+    list.forEach(function (x) { var t = 0; x.exercises.forEach(function (e) { t += state.seen[x.id + "/" + e.id] || 0; }); load[x.id] = t / x.exercises.length; });
+    var out = [], prev = null;
+    for (var i = 0; i < n; i++) {
+      var best = null, bk = Infinity;
+      list.forEach(function (x) {
+        if (list.length > 1 && x.id === prev) return;
+        var k = load[x.id] + rng() * 0.9;
+        if (k < bk) { bk = k; best = x; }
+      });
+      out.push(best.id); prev = best.id; load[best.id] += 1 / best.exercises.length;
+    }
+    return out;
+  }
+
   function markSeen(state, nid, exId) {
     var k = nid + "/" + exId;
     state.seen[k] = (state.seen[k] || 0) + 1;
@@ -446,7 +475,7 @@
     spent: spent, tokensNow: tokensNow, shieldsAvail: shieldsAvail, owns: owns, buy: buy, buyShield: buyShield,
     starsOf: starsOf, totalStars: totalStars,
     CONTEST_N: CONTEST_N, contestQuestions: contestQuestions, contestPoints: contestPoints, contestScore: contestScore, contestSave: contestSave, contestTotal: contestTotal,
-    pickExercises: pickExercises, checkNum: checkNum, parseNum: parseNum, isNumericInput: isNumericInput,
+    pickExercises: pickExercises, pickTrain: pickTrain, checkNum: checkNum, parseNum: parseNum, isNumericInput: isNumericInput,
     expectsNumber: expectsNumber, normAns: normAns,
     encodeBackup: encodeBackup, decodeBackup: decodeBackup
   };

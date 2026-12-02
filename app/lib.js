@@ -54,16 +54,52 @@
   Mx.scale = function (k, A) { return A.map(function (r) { return r.map(function (v) { return k * v; }); }); };
   Mx.tr = function (A) { return A[0].map(function (_, j) { return A.map(function (r) { return r[j]; }); }); };
   Mx.eye = function (n) { var I = [], i, j; for (i = 0; i < n; i++) { I[i] = []; for (j = 0; j < n; j++) I[i][j] = i === j ? 1 : 0; } return I; };
+  /* --- outils pour les lignes d'une matrice --- */
+  Mx.col = function (v) { return v.map(function (x) { return [x]; }); };                       /* vecteur → matrice colonne */
+  Mx.aug = function (A, B) { return A.map(function (r, i) { return r.concat(B[i]); }); };      /* [A | B] (B : matrice) */
+  Mx.rowop = function (A, i, a, j, b) {                                                           /* Li ← a·Li + b·Lj (lignes comptées à partir de 1) */
+    return A.map(function (r, k) { return k !== i - 1 ? r.slice() : r.map(function (v, c) { return a * v + (j ? b * A[j - 1][c] : 0); }); });
+  };
+  Mx.swap = function (A, i, j) { var B = A.map(function (r) { return r.slice(); }), t = B[i - 1]; B[i - 1] = B[j - 1]; B[j - 1] = t; return B; };
+  Mx.clean = function (A) { return A.map(function (r) { return r.map(function (v) { v = Math.round(v * 1e9) / 1e9; return v === 0 ? 0 : v; }); }); };
+  Mx.inv = function (A) {                                                                         /* inverse par opérations sur les lignes ; null si non inversible */
+    var n = A.length, M = Mx.aug(A, Mx.eye(n)).map(function (r) { return r.slice(); }), i, k, c, p, f;
+    for (c = 0; c < n; c++) {
+      p = c; for (i = c + 1; i < n; i++) if (Math.abs(M[i][c]) > Math.abs(M[p][c])) p = i;
+      if (Math.abs(M[p][c]) < 1e-12) return null;
+      k = M[p]; M[p] = M[c]; M[c] = k;
+      f = M[c][c]; M[c] = M[c].map(function (v) { return v / f; });
+      for (i = 0; i < n; i++) if (i !== c) { f = M[i][c]; M[i] = M[i].map(function (v, j) { return v - f * M[c][j]; }); }
+    }
+    return Mx.clean(M.map(function (r) { return r.slice(n); }));
+  };
+  Mx.solve = function (A, b) { var I = Mx.inv(A); return I ? Mx.mul(I, Mx.col(b)).map(function (r) { var v = Math.round(r[0] * 1e7) / 1e7; return v === 0 ? 0 : v; }) : null; };
+  Mx.det = function (A) {
+    var n = A.length; if (n === 1) return A[0][0];
+    if (n === 2) return A[0][0] * A[1][1] - A[0][1] * A[1][0];
+    var d = 0; for (var j = 0; j < n; j++) d += (j % 2 ? -1 : 1) * A[0][j] * Mx.det(A.slice(1).map(function (r) { return r.filter(function (_, c) { return c !== j; }); }));
+    return Math.round(d * 1e9) / 1e9;
+  };
+  Mx.drop = function (A, i, j) { return A.filter(function (_, r) { return r !== i - 1; }).map(function (row) { return row.filter(function (_, c) { return c !== j - 1; }); }); };   /* on enlève la ligne i et la colonne j */
+  Mx.minor = function (A, i, j) { return Mx.det(Mx.drop(A, i, j)); };
+  Mx.cof = function (A, i, j) { return ((i + j) % 2 ? -1 : 1) * Mx.minor(A, i, j) || 0; };
+  Mx.com = function (A) { return A.map(function (r, i) { return r.map(function (_, j) { return Mx.cof(A, i + 1, j + 1); }); }); };
   Mx.eq = function (A, B) { return JSON.stringify(A) === JSON.stringify(B); };
   /* affichage dans le cours : crochets dessinés par la feuille de style (.mat) ; o.hl = [i,j] met un coefficient en évidence (0-based) */
   /* Matrice en HTML. Pas de <table> : une table dans un <p> casse la page (le navigateur ferme le paragraphe).
      On utilise une grille en ligne (inline-grid) faite de <span>. o.hl = [ligne, colonne] à surligner (à partir de 0). */
   Mx.html = function (A, o) {
     o = o || {};
-    var h = '<span class="mat" role="img" aria-label="matrice ' + A.length + " lignes, " + A[0].length + " colonnes : " + A.map(function (r) { return r.map(function (v) { return typeof v === "number" ? Mx.fmt(v) : String(v).replace(/<[^>]+>/g, ""); }).join(" "); }).join(" ; ") + '">' +
+    var h = '<span class="mat' + (o.det ? " det" : "") + '" role="img" aria-label="' + (o.det ? "det de la " : "") + 'matrice ' + A.length + " lignes, " + A[0].length + " colonnes : " + A.map(function (r) { return r.map(function (v) { return typeof v === "number" ? Mx.fmt(v) : String(v).replace(/<[^>]+>/g, ""); }).join(" "); }).join(" ; ") + '">' +
       '<span class="mg" aria-hidden="true" style="grid-template-columns:repeat(' + A[0].length + ',auto)">';
     A.forEach(function (r, i) {
-      r.forEach(function (v, j) { var hl = o.hl && o.hl[0] === i && o.hl[1] === j; h += "<span" + (hl ? ' class="hl"' : "") + ">" + (typeof v === "number" ? Mx.fmt(v) : v) + "</span>"; });
+      r.forEach(function (v, j) {
+        var c = [];
+        if (o.hl && o.hl[0] === i && o.hl[1] === j) c.push("hl");
+        if (o.hlRow === i) c.push("hr");
+        if (o.aug && j === o.aug) c.push("bl");                      /* matrice augmentée [A | b] : trait avant la colonne o.aug */
+        h += "<span" + (c.length ? ' class="' + c.join(" ") + '"' : "") + ">" + (typeof v === "number" ? Mx.fmt(v) : v) + "</span>";
+      });
     });
     return h + "</span></span>";
   };
