@@ -402,6 +402,7 @@ MQ.run(function () {
   var KEY = "maths-quotidien-v1";
   var CAP = 6;        // révisions max par séance (≈ 10 minutes)
   var SERIES_N = 5;   // exercices par série d'apprentissage
+  var QUIZ_N = 5, QUIZ_PASS = 4;   // mode examen : mini-contrôle de 5 questions, 4 bonnes pour valider
   var TAGS = {
     use: ["🎯", "À quoi ça sert"], formula: ["🔵", "Formule"], steps: ["🟢", "Méthode"],
     demo: ["🟠", "Exemple"], trap: ["🔴", "Piège"], keep: ["🟡", "À retenir"]
@@ -784,6 +785,27 @@ MQ.run(function () {
     render(); window.scrollTo(0, 0);
   }
   function closeSession() { setTimeout(function () { syncReminder(); }, 0); if (cloud.db && cloud.dirty) { if (cloud.timer) { clearTimeout(cloud.timer); cloud.timer = null; } sync(); } V.session = null; V.dialog = null; render(); window.scrollTo(0, 0); }
+  function quizCur(it) { var c = makeCur(it.ex); c.nid = it.nid; return c; }
+  /* Mode examen : 5 questions mélangées = jusqu'à 3 sur des notions déjà apprises (même matière) + le reste sur la notion du jour (hors série). */
+  function startQuiz(st) {
+    var n = byId(st.id), subj = subjOf(n), items = [];
+    var inSeries = (st.series ? st.series.items : []).map(function (e) { return e.id; });
+    var inQuiz = (st.quiz ? st.quiz.items : []).filter(function (i) { return i.nid === n.id; }).map(function (i) { return i.ex.id; });
+    var fresh = shuffle(n.exercises.filter(function (e) { return inSeries.indexOf(e.id) < 0 && inQuiz.indexOf(e.id) < 0; }));
+    var olds = shuffle(NOTIONS.filter(function (m) { var s = state.notions[m.id]; return m.id !== n.id && s && s.status === "learned" && subjOf(m) === subj && m.exercises.length; }));
+    var nOwn = Math.min(fresh.length, 2), nOld = Math.min(olds.length, QUIZ_N - nOwn);   /* idéal : 3 anciennes notions + 2 questions neuves du jour */
+    nOwn = Math.min(fresh.length, QUIZ_N - nOld);
+    olds.slice(0, nOld).forEach(function (m) { items.push({ nid: m.id, ex: E.pickExercises(m, state, 1)[0] }); });
+    fresh.slice(0, nOwn).forEach(function (e) { items.push({ nid: n.id, ex: e }); });
+    if (items.length < QUIZ_N) {   /* pas assez de questions neuves : on reprend celles déjà vues (mini-contrôle d'abord, série ensuite) */
+      var again = shuffle(n.exercises.filter(function (e) { return inQuiz.indexOf(e.id) >= 0 && inSeries.indexOf(e.id) < 0; })).concat(shuffle(n.exercises.filter(function (e) { return inSeries.indexOf(e.id) >= 0; })));
+      again.slice(0, QUIZ_N - items.length).forEach(function (e) { items.push({ nid: n.id, ex: e }); });
+    }
+    st.roundErrors = [];
+    st.quiz = { items: shuffle(items), idx: 0, mistakes: 0, errors: [] };
+    st.phase = "quiz";
+    st.cur = quizCur(st.quiz.items[0]);
+  }
   function startSeries(st) {
     var n = byId(st.id);
     st.round = (st.round || 0) + 1;
@@ -815,7 +837,7 @@ MQ.run(function () {
       CC.results.push({ ok: ok, ms: cms, pts: cpts, id: ex.id }); cur.pts = cpts; cur.msg = ok ? "Bravo ! +" + cpts + " points" : "";
       render(); return;
     }
-    E.markSeen(state, st.id, ex.id);
+    E.markSeen(state, cur.nid || st.id, ex.id);
     var practice = st.kind === "review" && st.practice;
     if (practice) { var td = today(); if (state.train.day !== td) { state.train.day = td; state.train.n = 0; } state.train.n++; state.train.total++; }
     if (ok) { S.stats.right++; if (!practice) { state.xp += 10; S.stats.xp += 10; } } else { S.stats.wrong++; }
@@ -828,6 +850,8 @@ MQ.run(function () {
         for (var qi = S.qi + 1; qi < S.queue.length; qi++) { if (S.queue[qi].kind === "learn" && !S.queue[qi].relearn) { at = qi; break; } }
         if (at < 0) S.queue.push(item); else S.queue.splice(at, 0, item);
       }
+    } else if (st.kind === "learn" && st.phase === "quiz") {
+      if (!ok) { st.quiz.mistakes++; var qe = errInfo(ex, cur); qe.nid = cur.nid; st.quiz.errors.push(qe); }
     } else if (st.kind === "learn" && !ok) {
       st.series.mistakes++;
       var info = errInfo(ex, cur);
@@ -841,8 +865,14 @@ MQ.run(function () {
     var S = V.session, st = S && S.step; if (!st) return;
     if (st.kind === "contest") { nextContestQ(); return; }
     if (st.kind === "review") { nextStep(); return; }
+    if (st.phase === "quiz") {
+      var qz = st.quiz; qz.idx++;
+      if (qz.idx >= qz.items.length) { st.cur = null; st.phase = qz.mistakes <= QUIZ_N - QUIZ_PASS ? "understand" : "quizfail"; if (st.phase === "quizfail") st.roundErrors = qz.errors.filter(function (e) { return e.nid === st.id; }); }
+      else st.cur = quizCur(qz.items[qz.idx]);
+      render(); window.scrollTo(0, 0); return;
+    }
     var sr = st.series; sr.idx++;
-    if (sr.idx >= sr.items.length) st.phase = sr.mistakes > 0 ? "roundfail" : "understand";
+    if (sr.idx >= sr.items.length) { if (sr.mistakes > 0) st.phase = "roundfail"; else if (state.settings.exam) startQuiz(st); else st.phase = "understand"; }
     else st.cur = makeCur(sr.items[sr.idx]);
     render(); window.scrollTo(0, 0);
   }
@@ -873,6 +903,7 @@ MQ.run(function () {
     var S = V.session, st = S.step, cur = st.cur, ex = cur.ex, n = byId(st.id), frac, head, count = "";
     if (st.kind === "contest") { var CQ = S.contest; frac = (CQ.idx + (cur.checked ? 1 : 0)) / CQ.items.length; head = "Concours · question " + (CQ.idx + 1) + "/" + CQ.items.length; count = (CQ.idx + 1) + " / " + CQ.items.length; }
     else if (st.kind === "review") { frac = S.qi / Math.max(1, S.queue.length); head = st.practice ? "Entraînement" : "Révision"; count = (S.qi + 1) + " / " + S.queue.length; }
+    else if (st.phase === "quiz") { var QZ = st.quiz; frac = (QZ.idx + (cur.checked ? 1 : 0)) / QZ.items.length; head = "Mini-contrôle · question " + (QZ.idx + 1) + "/" + QZ.items.length; count = (QZ.idx + 1) + " / " + QZ.items.length; n = byId(cur.nid) || n; }
     else { frac = (st.series.idx + (cur.checked ? 1 : 0)) / st.series.items.length; head = "Série " + (st.round || 1) + " · question " + (st.series.idx + 1) + "/" + st.series.items.length; count = (st.series.idx + 1) + " / " + st.series.items.length; }
     var body = '<div class="kick">' + R(esc(n.title)) + '</div><div class="note">' + head + '</div><div class="q">' + R(ex.q) + "</div>";
     if (st.kind === "review" && !cur.checked) {
@@ -917,8 +948,20 @@ MQ.run(function () {
       '<div class="errs">' + list + "</div></div>" +
       '<div class="bottom">' + (stuck ? b2.replace("btn sec", "btn") + b1.replace('class="btn"', 'class="btn sec"') : b1 + b2) + "</div></div>";
   }
+  function renderQuizFail() {
+    var st = V.session.step, qz = st.quiz, good = qz.items.length - qz.mistakes, list = "";
+    qz.errors.forEach(function (e) {
+      list += '<div class="recapbox"><p><b>Question :</b></p><p>' + R(e.q) + "</p><p>Ta réponse : <b>" + R(esc(e.chosen)) + "</b></p><p>Bonne réponse : <b>" + R(esc(e.good)) + '</b></p><p class="note">' + R(e.explain) + "</p></div>";
+    });
+    return '<div class="screen">' + sessionTop(0.9) + '<div class="main"><div class="center"><div class="big">' + ic("refresh", 40) + "</div><h2>Mini-contrôle : " + good + " / " + qz.items.length + "</h2></div>" +
+      '<p style="color:var(--text2)">Mode examen : il faut au moins <b>' + (qz.items.length - (QUIZ_N - QUIZ_PASS)) + " bonnes réponses sur " + qz.items.length + "</b> pour valider la notion.</p>" +
+      '<p style="color:var(--text2)">Voilà tes erreurs. Relis-les, puis refais un mini-contrôle.</p>' +
+      '<div class="errs">' + list + "</div></div>" +
+      '<div class="bottom"><button class="btn" data-act="quiz-again">Refaire le mini-contrôle</button><button class="btn sec" data-act="relesson">Revoir le cours</button></div></div>';
+  }
   function renderUnderstand() {
-    return '<div class="screen">' + sessionTop(1) + '<div class="main center"><div class="big" style="color:var(--good);border-color:var(--good);background:var(--good-soft)">' + ic("check", 40) + '</div><h2>Série sans faute !</h2><p class="q">As-tu <b>compris</b> la notion ?</p><p class="note">Sois honnête : si tu hésites, on revoit le cours.</p></div>' +
+    var st = V.session.step, qz = st.quiz && st.phase === "understand" && state.settings.exam ? st.quiz : null;
+    return '<div class="screen">' + sessionTop(1) + '<div class="main center"><div class="big" style="color:var(--good);border-color:var(--good);background:var(--good-soft)">' + ic("check", 40) + "</div><h2>" + (qz ? "Mini-contrôle réussi : " + (qz.items.length - qz.mistakes) + " / " + qz.items.length + " !" : "Série sans faute !") + "</h2>" + '<p class="q">As-tu <b>compris</b> la notion ?</p><p class="note">Sois honnête : si tu hésites, on revoit le cours.</p></div>' +
       '<div class="bottom"><button class="btn" data-act="understood">Oui, j\'ai compris</button><button class="btn ghost red" data-act="relesson">Pas vraiment, je revois le cours</button></div></div>';
   }
   function nextDueText() {
@@ -955,6 +998,7 @@ MQ.run(function () {
     if (st.kind === "contest-result") return renderContestResult();
     if (st.kind === "view" || st.phase === "lesson") return renderLesson();
     if (st.phase === "roundfail") return renderRoundFail();
+    if (st.phase === "quizfail") return renderQuizFail();
     if (st.phase === "understand") return renderUnderstand();
     return renderExercise();
   }
@@ -991,7 +1035,7 @@ MQ.run(function () {
   /* ---------- cours (parcours) ---------- */
   function nodeKind(n, plan, t) {
     var st = state.notions[n.id];
-    if (!st) { if (plan.newId === n.id) return "new"; return E.nextNewId(state, listOf(subjOf(n))) === n.id ? "wait" : "locked"; }
+    if (!st) { if (plan.newId === n.id || (state.settings.exam && n.exercises.length)) return "new"; return E.nextNewId(state, listOf(subjOf(n))) === n.id ? "wait" : "locked"; }
     if (st.status === "relearn") return "relearn";
     if (E.isDue(st, t)) return "due";
     return st.stage >= E.MAX_STAGE ? "master" : "ok";
@@ -1275,7 +1319,7 @@ MQ.run(function () {
       "&dates=" + ymd + "T" + pad(hr) + "0000/" + ymd + "T" + pad(hr) + "1500&details=" + encodeURIComponent(details) + "&recur=" + encodeURIComponent("RRULE:FREQ=DAILY");
   }
   function renderProfile(t) {
-    var hr = state.settings.remindHour || 21, npd = state.settings.newPerDay, opts = "", th = state.settings.theme, learned = 0;
+    var hr = state.settings.remindHour || 21, npd = state.settings.newPerDay, exam = !!state.settings.exam, opts = "", th = state.settings.theme, learned = 0;
     for (var i = Math.min(6, hr); i <= 23; i++) opts += '<option value="' + i + '"' + (i === hr ? " selected" : "") + ">" + i + " h</option>";
     NOTIONS.forEach(function (n) { var s = state.notions[n.id]; if (s && s.status === "learned") learned++; });
     var cs = cloud.status === "cloud" ? "Ta progression est aussi gardée dans ton compte Claude." : (cloud.status === "error" ? "Le compte ne répond pas : la progression reste sur cet appareil." : (storageOk ? "Ta progression est gardée sur cet appareil seulement. Pense à copier ton code de sauvegarde." : "Rien n'est gardé sur cet appareil. Copie ton code de sauvegarde après chaque séance."));
@@ -1291,7 +1335,9 @@ MQ.run(function () {
       '<div class="srow"><span class="k">Langue</span><span class="v">Français</span></div>' +
       '<div class="srow" style="flex-direction:column;align-items:stretch;padding:10px 14px"><span class="k">Apparence</span><div class="seg" role="group" aria-label="Apparence" style="margin-top:8px">' +
       [["day", "sun", "Jour"], ["night", "moon", "Nuit"], ["auto", "auto", "Auto"]].map(function (x) { return '<button data-act="theme" data-n="' + x[0] + '" class="' + (th === x[0] ? "on" : "") + '" aria-pressed="' + (th === x[0]) + '">' + ic(x[1], 18) + x[2] + "</button>"; }).join("") + "</div></div>" +
-      '<div class="srow"><span class="k">Nouvelles notions par jour</span><div class="seg" style="width:180px;flex:none">' + [1, 2, 3].map(function (n) { return '<button data-act="npd" data-n="' + n + '" class="' + (n === npd ? "on" : "") + '" aria-pressed="' + (n === npd) + '">' + n + "</button>"; }).join("") + "</div></div>" +
+      '<div class="srow" style="flex-direction:column;align-items:stretch;padding:10px 14px"><span class="k">Nouvelles notions par jour</span><div class="seg" role="group" aria-label="Nouvelles notions par jour ou mode examen" style="margin-top:8px">' + [1, 2, 3].map(function (n) { var on = !exam && n === npd; return '<button data-act="npd" data-n="' + n + '" class="' + (on ? "on" : "") + '" aria-pressed="' + on + '">' + n + "</button>"; }).join("") +
+        '<button data-act="exam-on" class="' + (exam ? "on" : "") + '" aria-pressed="' + exam + '">' + ic("target", 18) + "Examen</button></div>" +
+        (exam ? '<p class="note" style="margin:8px 0 0"><b>Mode examen</b> : toutes les notions sont ouvertes, autant que tu veux par jour. Pour valider une notion : la série sans faute, puis un <b>mini-contrôle</b> de ' + QUIZ_N + " questions mélangées avec les notions déjà vues (" + QUIZ_PASS + " bonnes au moins).</p>" : "") + "</div>" +
       (window.MQ ? '<div class="srow"><span class="k">Installer l\'appli</span>' + (window.MQ.standalone() ? '<span class="v">Installée ✓</span>' : (window.MQ.canInstall() ? '<button class="btn sm" data-act="mq-install">Installer</button>' : '<span class="v">Menu ⋮ › Installer l\'application</span>')) + '</div><div class="srow"><span class="k">Mises à jour</span><button class="btn sm ghost" data-act="mq-update">Vérifier</button></div><div class="srow"><span class="k">Un problème d\'affichage ?</span><button class="btn sm ghost" data-act="mq-force-ask">Forcer</button></div>' : '<div class="srow"><span class="k">Installer l\'appli</span><span class="v">Bientôt</span></div>') +
       '<div class="srow" data-act="vtap"><span class="k">Version</span><span class="v">v' + APP_VERSION + " · Oscillo</span></div>" +
       '<div class="srow"><span class="k">Licence</span><span class="v">Tous droits réservés</span></div></div>' +
@@ -1351,7 +1397,7 @@ MQ.run(function () {
     var t = today(), plan = planFor(subjOf(n), t), k = nodeKind(n, plan, t), st = state.notions[id], info, btns = "";
     if (k === "new") { info = "Nouvelle notion, prête à apprendre."; btns = '<button class="btn" data-act="learn" data-id="' + id + '">Apprendre</button>'; }
     else if (k === "wait") info = "La prochaine nouvelle notion arrive demain (réglage : " + state.settings.newPerDay + " par jour).";
-    else if (k === "locked") info = "Elle se débloque quand la notion d'avant est apprise.";
+    else if (k === "locked") info = "Elle se débloque quand les notions d'avant sont apprises.";
     else if (k === "relearn") { info = "Tu t'es trompé à la dernière révision. On la réapprend."; btns = '<button class="btn red" data-act="relearn" data-id="' + id + '">Réapprendre</button>'; }
     else if (k === "due") { info = "À réviser aujourd'hui (étape " + E.STAGE_NAMES[Math.min(st.stage, E.MAX_STAGE - 1)] + ")."; btns = '<button class="btn" data-act="review" data-id="' + id + '">Réviser maintenant</button>'; }
     else { info = (k === "master" ? "Maîtrisée. " : "") + "Prochaine révision : " + E.fmtDay(st.due) + "."; btns = '<button class="btn sec" data-act="practice" data-id="' + id + '">S\'entraîner sur cette notion</button>'; }
@@ -1479,7 +1525,9 @@ MQ.run(function () {
       case "series-again": startSeries(S.step); render(); window.scrollTo(0, 0); break;
       case "relesson": if (S.step.roundErrors && S.step.roundErrors.length) S.step.errors = S.step.roundErrors.slice(); S.step.cards = buildCards(S.step); S.step.phase = "lesson"; S.step.ci = 0; render(); window.scrollTo(0, 0); break;
       case "understood": completeLearn(); break;
-      case "npd": state.settings.newPerDay = +el.getAttribute("data-n"); persist(); render(); break;
+      case "npd": state.settings.newPerDay = +el.getAttribute("data-n"); state.settings.exam = false; persist(); render(); break;
+      case "exam-on": state.settings.exam = true; persist(); render(); showToast("Mode examen : toutes les notions sont ouvertes."); break;
+      case "quiz-again": startQuiz(S.step); render(); window.scrollTo(0, 0); break;
       case "theme": state.settings.theme = el.getAttribute("data-n"); persist(); render(); break;
       case "buy": askBuy(el.getAttribute("data-kind"), id); break;
       case "buy-do": doBuy(); break;

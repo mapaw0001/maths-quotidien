@@ -1,10 +1,12 @@
 {
-  "version": "6.7",
-  "build": "b12dae8fc2",
+  "version": "6.8",
+  "build": "24803a3cc5",
   "date": "02/12/2026",
   "min": "6.0",
-  "content": "596e645638d6",
+  "content": "3113338490c4",
   "notes": [
+    "Nouveau : « Mode examen » (Profil › Nouvelles notions par jour › Examen). Toutes les notions sont ouvertes, autant que tu veux. Pour valider : la série sans faute, puis un mini-contrôle de 5 questions mélangées avec les notions déjà vues.",
+    "Exercices corrigés : chaque énoncé rappelle maintenant sa matrice, son système, son circuit ou son signal (plus de « même matrice » sans la voir).",
     "Nouveau : ta séance du jour s'affiche dès que tu ouvres l'appli (révisions + 1 nouvelle leçon). « Plus tard » : elle revient dans 30 minutes.",
     "Révisions plus rapprochées : J+1, J+3, J+7, J+14, J+30, J+90 (ce que tu avais déjà appris passe à l'étape suivante).",
     "Appli Android : si ta séance n'est pas faite, ton téléphone sonne le soir (21 h, réglable dans Profil). Séance finie = pas de rappel. Android te demande une fois l'autorisation des notifications.",

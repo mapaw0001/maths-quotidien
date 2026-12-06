@@ -34,7 +34,7 @@
       v: STATE_V, epoch: 0, updatedAt: 0, xp: 0,
       streak: { count: 0, last: null, best: 0 },
       newDay: null, newCount: 0, newBy: {},
-      settings: { newPerDay: 1, remindHour: 21, theme: "night", accent: "cyan", tour: 0 },
+      settings: { newPerDay: 1, exam: false, remindHour: 21, theme: "night", accent: "cyan", tour: 0 },
       tok: { earned: 0, buys: {}, shBought: 0, shUsed: 0 },
       profile: { name: "" },
       notions: {}, seen: {}, contest: {},
@@ -89,6 +89,7 @@
     if (s.settings && typeof s.settings === "object") {
       var npd = s.settings.newPerDay;
       d.settings.newPerDay = (isNum(npd) && npd >= 1 && npd <= 3) ? Math.floor(npd) : 1;
+      d.settings.exam = s.settings.exam === true;      /* mode examen : tout ouvert, mini-contrôle pour valider */
       var rh = s.settings.remindHour;
       d.settings.remindHour = (isNum(rh) && rh >= 5 && rh <= 23) ? Math.floor(rh) : 21;
       d.settings.theme = THEMES.indexOf(s.settings.theme) >= 0 ? s.settings.theme : "night";
@@ -288,6 +289,7 @@
 
   /* Une nouvelle notion par jour et par matière : « maths » (par défaut) utilise le compteur d'origine. */
   function newAllowed(state, today, subj) {
+    if (state.settings.exam) return true;                 /* mode examen : autant de nouvelles notions qu'on veut */
     var c = 0;
     if (state.newDay === today) c = (!subj || subj === "maths") ? state.newCount : ((state.newBy && state.newBy[subj]) || 0);
     return c < state.settings.newPerDay;
